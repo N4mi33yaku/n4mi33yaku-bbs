@@ -35,7 +35,6 @@
     }
     @keyframes pulse { 0%, 100% { opacity: 1; box-shadow: 0 0 8px #fff; } 50% { opacity: 0.5; box-shadow: 0 0 2px #fff; } }
 
-    /* 修复导航栏折行问题 */
     .nav { 
         margin-bottom:20px; font-size:12px; color:#ccc; 
         display:flex; justify-content:space-between; align-items:flex-start; 
@@ -43,7 +42,7 @@
     }
     .nav-left { display:flex; gap:10px; align-items:center; flex-wrap:wrap; flex:1; }
     .nav-right { display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
-    .nav-item { white-space:nowrap; } /* 强制不折行 */
+    .nav-item { white-space:nowrap; }
     
     a { color:#fff; text-decoration:underline; cursor:pointer; }
     a:hover { color:#fff; text-decoration:none; }
@@ -52,7 +51,7 @@
         background:rgba(0,0,0,.55); color:#ccc; border:1px solid rgba(255,255,255,.25);
         padding:4px 12px; cursor:pointer; font-family:inherit; font-size:12px;
         transition:.2s; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
-        border-radius: 20px; white-space: nowrap; /* 强制按钮文字不折行 */
+        border-radius: 20px; white-space: nowrap;
     }
     .nav-btn:hover { background:rgba(255,255,255,.15); color:#fff; border-color:rgba(255,255,255,.5); }
     
@@ -105,13 +104,14 @@
         border:1px solid rgba(255,255,255,.08); border-radius:12px;
         padding:14px 16px; margin-bottom:16px; box-shadow:0 2px 12px rgba(0,0,0,.4);
         cursor: pointer; transition: .2s; position:relative;
-        user-select: none; -webkit-user-select: none; /* 防止长按选中文字 */
+        user-select: none; -webkit-user-select: none;
     }
     .post:hover { background:rgba(20,20,20,.65); }
     .post-header { display:flex; align-items:center; gap:8px; font-size:11px; color:#aaa; margin-bottom:8px; flex-wrap: wrap; }
     
-    .post-avatar { width:22px; height:22px; border-radius:50%; object-fit:cover; border:1px solid rgba(255,255,255,.3); cursor: pointer; }
-    .post-avatar-text { width:20px; height:20px; border-radius:50%; border:1px solid rgba(255,255,255,.4); display:flex; align-items:center; justify-content:center; font-size:10px; color:#fff; background:rgba(0,0,0,.5); cursor: pointer; }
+    /* 头像只做展示，取消指针 */
+    .post-avatar { width:22px; height:22px; border-radius:50%; object-fit:cover; border:1px solid rgba(255,255,255,.3); }
+    .post-avatar-text { width:20px; height:20px; border-radius:50%; border:1px solid rgba(255,255,255,.4); display:flex; align-items:center; justify-content:center; font-size:10px; color:#fff; background:rgba(0,0,0,.5); }
     
     .post-title { font-family:"Shippori Mincho B1","Noto Serif JP","Songti SC",serif; font-weight:700; color:#fff; margin-bottom:10px; font-size:15px; word-break:break-word; }
     
@@ -155,7 +155,7 @@
     }
     @keyframes blink-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
-    /* 幽灵手势菜单 (置顶/锁帖/删除) */
+    /* 幽灵手势菜单 */
     #admin-context-menu {
         display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 200;
         background: rgba(15,15,15,.98); border-top: 1px solid rgba(255,255,255,.3);
@@ -304,6 +304,7 @@
 <!-- 幽灵手势菜单 -->
 <div id="ctx-overlay" onclick="closeCtxMenu()"></div>
 <div id="admin-context-menu">
+    <div class="ctx-item" id="ctx-ban" onclick="banCurrentUser()">禁言发帖人</div>
     <div class="ctx-item" id="ctx-pin" onclick="togglePin()">置顶 / 取消置顶</div>
     <div class="ctx-item" id="ctx-lock" onclick="toggleLock()">锁定 / 解锁</div>
     <div class="ctx-item" onclick="deletePostFromMenu()">摧毁此信号</div>
@@ -318,7 +319,7 @@ const BAD_WORDS = ["傻逼", "妈的", "操你", "草泥马", "去死", "fuck", 
 /* ========================================== */
 
 let currentUser = JSON.parse(localStorage.getItem('lily_user')) || null;
-let isAdmin = false; // 由 currentUser 动态判定
+let isAdmin = false; // 动态判定
 let isRegisterMode = false;
 let postsData = {};
 let configData = { announcement: '', bgImage: '' };
@@ -329,7 +330,7 @@ let activePanelId = null;
 let viewingPostId = null;
 let hasAnnouncement = false;
 let typeTimer = null;
-let activeCtxPostId = null; // 长按选中的帖子ID
+let activeCtxPostId = null; // 当前长按选中的帖子ID
 
 let clientId = localStorage.getItem('lily_client_id');
 if (!clientId) {
@@ -503,7 +504,7 @@ document.addEventListener('click', e => {
 function goHome() {
   activePanelId = null;
   viewingPostId = null;
-  if(typeTimer) clearInterval(typeTimer);
+  if(typeTimer) clearTimeout(typeTimer);
   
   document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
   document.getElementById('gear-menu').style.display = 'none';
@@ -556,7 +557,7 @@ function renderMainView() {
   }
 }
 
-/* ---------- 登录/注册/头像 (含兼容与加密) ---------- */
+/* ---------- 登录/注册/头像 ---------- */
 function switchAuthMode() {
   isRegisterMode = !isRegisterMode;
   const dict = i18n[currentLang];
@@ -612,7 +613,6 @@ function loginSuccess(user, avatar) {
   currentUser = { username: user, avatar };
   localStorage.setItem('lily_user', JSON.stringify(currentUser));
   
-  // 自动判定权限
   isAdmin = isSuperAdmin(user);
   if (isAdmin) {
       document.getElementById('admin-badge').innerText = ' ● ADMIN';
@@ -734,12 +734,24 @@ function adminLogout() {
 
 /* ---------- 数据请求 ---------- */
 async function loadData() {
+  const container = document.getElementById('posts-container');
+  if(!postsData || Object.keys(postsData).length === 0) {
+      container.innerHTML = "正在连接以太...";
+  }
+
   try {
     const res = await fetch(`${DB_URL}/posts.json?t=${Date.now()}`);
-    postsData = await res.json() || {};
+    if (!res.ok) throw new Error("网络请求失败");
+    const data = await res.json();
+    postsData = data || {};
     renderMainView();
     if (activePanelId === 'profile-panel') openProfile(); 
-  } catch (e) { console.warn(e); }
+  } catch (e) { 
+    console.warn(e);
+    if(!postsData || Object.keys(postsData).length === 0) {
+        container.innerHTML = "<span style='color:#ff9999;'>[ 信号中断，请刷新重试 ]</span>";
+    }
+  }
 }
 
 async function loadConfig() {
@@ -835,27 +847,33 @@ async function deleteReply(postId, replyId, event) {
   loadData();
 }
 
-/* ---------- 幽灵手势 & 禁言 ---------- */
+/* ---------- 幽灵手势 (长按菜单) ---------- */
 function startPress(id, e) {
-    if (!isAdmin) return; // 只有管理员能长按
-    // 如果是点到了链接或按钮，不触发长按
-    if (e.target.tagName === 'A' || e.target.closest('.post-actions') || e.target.closest('.post-avatar')) return;
+    if (!isAdmin) return; 
+    if (e.target.tagName === 'A' || e.target.closest('.post-actions')) return;
 
     activeCtxPostId = id;
     window.pressTimer = setTimeout(() => {
         const post = postsData[id];
         if (!post) return;
         
-        // 动态更新菜单文字
+        // 动态更新菜单
         document.getElementById('ctx-pin').innerText = post.isPinned ? "取消置顶" : "置顶此信号";
         document.getElementById('ctx-lock').innerText = post.isLocked ? "解锁此信号" : "锁定此信号 (禁止回复)";
         
+        // 禁言逻辑
+        const banBtn = document.getElementById('ctx-ban');
+        if (isSuperAdmin(post.handle) || post.handle === currentUser.username) {
+            banBtn.style.display = 'none';
+        } else {
+            banBtn.style.display = 'block';
+            banBtn.innerText = `禁言发帖人 (${post.handle})`;
+        }
+        
         document.getElementById('admin-context-menu').classList.add('show');
         document.getElementById('ctx-overlay').classList.add('show');
-        
-        // 震动反馈 (如果手机支持)
         if (navigator.vibrate) navigator.vibrate(50);
-    }, 600); // 长按600毫秒触发
+    }, 600);
 }
 
 function endPress() {
@@ -900,17 +918,19 @@ async function deletePostFromMenu() {
     loadData();
 }
 
-async function banUser(targetUser) {
-    if (!isAdmin) return;
-    if (isSuperAdmin(targetUser)) return alert('无法禁言其他管理员。'); // 互相免禁
-    if (!confirm(`确定将 ${targetUser} 的灵魂流放至以太之外（禁言）吗？`)) return;
+async function banCurrentUser() {
+    if (!activeCtxPostId) return;
+    const targetUser = postsData[activeCtxPostId].handle;
+    if (!isAdmin || isSuperAdmin(targetUser)) return alert('无法禁言该用户。');
 
+    if (!confirm(`确定将 ${targetUser} 的灵魂流放至以太之外（禁言）吗？`)) return;
     try {
         await fetch(`${DB_URL}/users/${encodeURIComponent(targetUser)}.json`, {
             method: 'PATCH', body: JSON.stringify({ banned: true })
         });
         alert(`已禁言 ${targetUser}。`);
     } catch(e) { alert('禁言失败'); }
+    closeCtxMenu();
 }
 
 /* ---------- 随机以太 ---------- */
@@ -941,7 +961,7 @@ function openDetail(id) {
   let handleHtml = escapeHTML(post.handle);
   if (isSuperAdmin(post.handle)) handleHtml += '<span class="admin-dot"></span>';
   
-  const avatarHTML = post.avatar ? `<img src="${post.avatar}" class="post-avatar" onclick="banUser('${post.handle}')">` : `<div class="post-avatar-text" onclick="banUser('${post.handle}')">${(post.handle || 'A').charAt(0).toUpperCase()}</div>`;
+  const avatarHTML = post.avatar ? `<img src="${post.avatar}" class="post-avatar">` : `<div class="post-avatar-text">${(post.handle || 'A').charAt(0).toUpperCase()}</div>`;
   
   let badges = '';
   if (post.isPinned) badges += `<span class="pin-badge">[ 顶 ]</span>`;
@@ -988,7 +1008,6 @@ function openDetail(id) {
   document.getElementById('detail-content-container').innerHTML = html;
   window.scrollTo(0,0);
   
-  // 打字机
   typeWriter(escapeHTML(post.content || ''), 0);
 }
 
@@ -1032,7 +1051,6 @@ function renderList() {
   
   let allPosts = Object.entries(postsData).map(([id, p]) => ({id, ...p}));
   
-  // 排序逻辑：先看是否置顶，再按时间倒序
   allPosts.sort((a, b) => {
       if (a.isPinned && !b.isPinned) return -1;
       if (!a.isPinned && b.isPinned) return 1;
@@ -1072,8 +1090,7 @@ function renderList() {
     const el = document.createElement('div');
     el.className = 'post';
     el.onclick = () => openDetail(post.id);
-    // 绑定长按事件
-    el.oncontextmenu = () => false; // 禁用右键菜单
+    el.oncontextmenu = () => false;
     el.onmousedown = (e) => startPress(post.id, e);
     el.onmouseup = endPress;
     el.onmouseleave = endPress;
@@ -1084,7 +1101,7 @@ function renderList() {
     let handleHtml = escapeHTML(post.handle);
     if (isSuperAdmin(post.handle)) handleHtml += '<span class="admin-dot"></span>';
     
-    const avatarHTML = post.avatar ? `<img src="${post.avatar}" class="post-avatar" onclick="banUser('${post.handle}'); event.stopPropagation();">` : `<div class="post-avatar-text" onclick="banUser('${post.handle}'); event.stopPropagation();">${(post.handle || 'A').charAt(0).toUpperCase()}</div>`;
+    const avatarHTML = post.avatar ? `<img src="${post.avatar}" class="post-avatar">` : `<div class="post-avatar-text">${(post.handle || 'A').charAt(0).toUpperCase()}</div>`;
 
     let badges = '';
     if (post.isPinned) badges += `<span class="pin-badge">[ 顶 ]</span>`;
@@ -1145,7 +1162,6 @@ window.onload = () => {
   document.getElementById('lang-btn').innerText = names[currentLang];
   applyLang();
 
-  // 如果登录了且是管理员，自动开启 UI
   if(currentUser && isSuperAdmin(currentUser.username)) {
     isAdmin = true;
     document.getElementById('admin-badge').innerText = ' ● ADMIN';
