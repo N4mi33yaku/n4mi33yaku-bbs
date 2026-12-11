@@ -109,7 +109,6 @@
     .post:hover { background:rgba(20,20,20,.65); }
     .post-header { display:flex; align-items:center; gap:8px; font-size:11px; color:#aaa; margin-bottom:8px; flex-wrap: wrap; }
     
-    /* 头像只做展示，取消指针 */
     .post-avatar { width:22px; height:22px; border-radius:50%; object-fit:cover; border:1px solid rgba(255,255,255,.3); }
     .post-avatar-text { width:20px; height:20px; border-radius:50%; border:1px solid rgba(255,255,255,.4); display:flex; align-items:center; justify-content:center; font-size:10px; color:#fff; background:rgba(0,0,0,.5); }
     
@@ -319,7 +318,7 @@ const BAD_WORDS = ["傻逼", "妈的", "操你", "草泥马", "去死", "fuck", 
 /* ========================================== */
 
 let currentUser = JSON.parse(localStorage.getItem('lily_user')) || null;
-let isAdmin = false; // 动态判定
+let isAdmin = false; 
 let isRegisterMode = false;
 let postsData = {};
 let configData = { announcement: '', bgImage: '' };
@@ -330,7 +329,7 @@ let activePanelId = null;
 let viewingPostId = null;
 let hasAnnouncement = false;
 let typeTimer = null;
-let activeCtxPostId = null; // 当前长按选中的帖子ID
+let activeCtxPostId = null; 
 
 let clientId = localStorage.getItem('lily_client_id');
 if (!clientId) {
@@ -732,12 +731,12 @@ function adminLogout() {
   goHome();
 }
 
-/* ---------- 数据请求 ---------- */
+/* ---------- 数据请求（防崩坏版） ---------- */
 async function loadData() {
   const container = document.getElementById('posts-container');
-  if(!postsData || Object.keys(postsData).length === 0) {
-      container.innerHTML = "正在连接以太...";
-  }
+  
+  // 🔥 强制显示加载动画，不再管是否为空
+  container.innerHTML = "正在连接以太...";
 
   try {
     const res = await fetch(`${DB_URL}/posts.json?t=${Date.now()}`);
@@ -1031,7 +1030,7 @@ function closeDetail() {
   renderMainView();
 }
 
-/* ---------- 主列表渲染 ---------- */
+/* ---------- 主列表渲染（绝对防崩坏版） ---------- */
 function handleSearch() {
   currentSearchTerm = document.getElementById('search-input').value.trim().toLowerCase();
   currentPage = 1;
@@ -1049,111 +1048,118 @@ function renderList() {
   const pagination = document.getElementById('pagination-controls');
   const dict = i18n[currentLang];
   
-  let allPosts = Object.entries(postsData).map(([id, p]) => ({id, ...p}));
-  
-  allPosts.sort((a, b) => {
-      if (a.isPinned && !b.isPinned) return -1;
-      if (!a.isPinned && b.isPinned) return 1;
-      return (b.createdAt || 0) - (a.createdAt || 0);
-  });
-
-  if (currentSearchTerm) {
-    allPosts = allPosts.filter(p => 
-      (p.handle && p.handle.toLowerCase().includes(currentSearchTerm)) ||
-      (p.title && p.title.toLowerCase().includes(currentSearchTerm)) ||
-      (p.content && p.content.toLowerCase().includes(currentSearchTerm))
-    );
-  }
-  
-  const totalPages = Math.max(1, Math.ceil(allPosts.length / pageSize));
-  if (currentPage > totalPages) currentPage = totalPages;
-  
-  const startIdx = (currentPage - 1) * pageSize;
-  const pagePosts = allPosts.slice(startIdx, startIdx + pageSize);
-
-  if (allPosts.length > pageSize) {
-    pagination.style.display = 'flex';
-    document.getElementById('page-indicator').innerText = `${currentPage} / ${totalPages}`;
-    document.getElementById('prev-btn').disabled = currentPage === 1;
-    document.getElementById('next-btn').disabled = currentPage === totalPages;
-  } else {
-    pagination.style.display = 'none';
-  }
-
-  container.innerHTML = '';
-  if (pagePosts.length === 0) {
-    container.innerHTML = `<div style="color:#999; text-align:center; margin-top:20px;">${dict.no_signal}</div>`;
-    return;
-  }
-
-  pagePosts.forEach((post, index) => {
-    const el = document.createElement('div');
-    el.className = 'post';
-    el.onclick = () => openDetail(post.id);
-    el.oncontextmenu = () => false;
-    el.onmousedown = (e) => startPress(post.id, e);
-    el.onmouseup = endPress;
-    el.onmouseleave = endPress;
-    el.ontouchstart = (e) => startPress(post.id, e);
-    el.ontouchend = endPress;
-    el.ontouchmove = endPress;
-
-    let handleHtml = escapeHTML(post.handle);
-    if (isSuperAdmin(post.handle)) handleHtml += '<span class="admin-dot"></span>';
-    
-    const avatarHTML = post.avatar ? `<img src="${post.avatar}" class="post-avatar">` : `<div class="post-avatar-text">${(post.handle || 'A').charAt(0).toUpperCase()}</div>`;
-
-    let badges = '';
-    if (post.isPinned) badges += `<span class="pin-badge">[ 顶 ]</span>`;
-    if (post.isLocked) badges += `<span class="lock-badge">[ 锁 ]</span>`;
-
-    let html = `<div class="post-header">
-        ${avatarHTML}
-        <span>#${allPosts.length - (startIdx + index)}</span>
-        <span>HANDLE: ${handleHtml} ${badges}</span>
-        <span>/ DATE: ${fmt(post.createdAt)}</span>
-    </div>`;
-    
-    html += `<div class="post-title">${escapeHTML(post.title)}</div>`;
-    
-    const isLong = post.content && post.content.length > 150;
-    html += `<div class="post-content-wrap">
-        <div class="post-content">${escapeHTML(post.content)}</div>
-        ${isLong ? `<div class="post-fade"></div>` : ''}
-    </div>`;
-    if (isLong) html += `<div class="read-more">${dict.read_more}</div>`;
-    
-    if (post.image) html += `<img src="${post.image}" class="post-image">`;
-    
-    if (post.replies && post.replies.length) {
-      let repliesToShow = post.replies.slice(-3);
-      repliesToShow.forEach(r => {
-        html += `<div class="reply">
-            <div class="post-header" style="margin-bottom:4px;">> HANDLE: ${escapeHTML(r.handle)}</div>
-            <div class="post-content">> ${escapeHTML(r.content)}</div>
-        </div>`;
+  try {
+      let allPosts = Object.entries(postsData).map(([id, p]) => ({id, ...p}));
+      
+      allPosts.sort((a, b) => {
+          if (a.isPinned && !b.isPinned) return -1;
+          if (!a.isPinned && b.isPinned) return 1;
+          return (b.createdAt || 0) - (a.createdAt || 0);
       });
-      if (post.replies.length > 3) {
-        html += `<div style="font-size:11px; color:#777; text-align:right; margin-top:5px;">... ${post.replies.length - 3} 条回复，点击查看</div>`;
+
+      if (currentSearchTerm) {
+        allPosts = allPosts.filter(p => 
+          (p.handle && p.handle.toLowerCase().includes(currentSearchTerm)) ||
+          (p.title && p.title.toLowerCase().includes(currentSearchTerm)) ||
+          (p.content && p.content.toLowerCase().includes(currentSearchTerm))
+        );
       }
-    }
+      
+      const totalPages = Math.max(1, Math.ceil(allPosts.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+      
+      const startIdx = (currentPage - 1) * pageSize;
+      const pagePosts = allPosts.slice(startIdx, startIdx + pageSize);
 
-    const likes = post.likes || [];
-    const isLiked = likes.includes(clientId);
-    html += `<div class="post-actions">
-        <span class="like-btn ${isLiked ? 'liked':''}" onclick="toggleLike('${post.id}', event)">
-            <span>${isLiked ? '❤' : '♡'}</span> <span>${likes.length}</span>
-        </span>
-    </div>`;
+      if (allPosts.length > pageSize) {
+        pagination.style.display = 'flex';
+        document.getElementById('page-indicator').innerText = `${currentPage} / ${totalPages}`;
+        document.getElementById('prev-btn').disabled = currentPage === 1;
+        document.getElementById('next-btn').disabled = currentPage === totalPages;
+      } else {
+        pagination.style.display = 'none';
+      }
 
-    el.innerHTML = html;
-    container.appendChild(el);
-  });
+      container.innerHTML = '';
+      
+      if (pagePosts.length === 0) {
+        container.innerHTML = `<div style="color:#999; text-align:center; margin-top:20px; padding: 20px 0;">${dict.no_signal}</div>`;
+        return;
+      }
+
+      pagePosts.forEach((post, index) => {
+        const el = document.createElement('div');
+        el.className = 'post';
+        el.onclick = () => openDetail(post.id);
+        el.oncontextmenu = () => false;
+        el.onmousedown = (e) => startPress(post.id, e);
+        el.onmouseup = endPress;
+        el.onmouseleave = endPress;
+        el.ontouchstart = (e) => startPress(post.id, e);
+        el.ontouchend = endPress;
+        el.ontouchmove = endPress;
+
+        let handleHtml = escapeHTML(post.handle || 'anonymous');
+        if (isSuperAdmin(post.handle)) handleHtml += '<span class="admin-dot"></span>';
+        
+        const avatarHTML = post.avatar ? `<img src="${post.avatar}" class="post-avatar">` : `<div class="post-avatar-text">${(post.handle || 'A').charAt(0).toUpperCase()}</div>`;
+
+        let badges = '';
+        if (post.isPinned) badges += `<span class="pin-badge">[ 顶 ]</span>`;
+        if (post.isLocked) badges += `<span class="lock-badge">[ 锁 ]</span>`;
+
+        let html = `<div class="post-header">
+            ${avatarHTML}
+            <span>#${allPosts.length - (startIdx + index)}</span>
+            <span>HANDLE: ${handleHtml} ${badges}</span>
+            <span>/ DATE: ${fmt(post.createdAt)}</span>
+        </div>`;
+        
+        html += `<div class="post-title">${escapeHTML(post.title || '無題')}</div>`;
+        
+        const contentStr = post.content || '';
+        const isLong = contentStr.length > 150;
+        html += `<div class="post-content-wrap">
+            <div class="post-content">${escapeHTML(contentStr)}</div>
+            ${isLong ? `<div class="post-fade"></div>` : ''}
+        </div>`;
+        if (isLong) html += `<div class="read-more">${dict.read_more}</div>`;
+        
+        if (post.image) html += `<img src="${post.image}" class="post-image">`;
+        
+        if (post.replies && post.replies.length) {
+          let repliesToShow = post.replies.slice(-3);
+          repliesToShow.forEach(r => {
+            html += `<div class="reply">
+                <div class="post-header" style="margin-bottom:4px;">> HANDLE: ${escapeHTML(r.handle || 'anonymous')}</div>
+                <div class="post-content">> ${escapeHTML(r.content || '')}</div>
+            </div>`;
+          });
+          if (post.replies.length > 3) {
+            html += `<div style="font-size:11px; color:#777; text-align:right; margin-top:5px;">... ${post.replies.length - 3} 条回复，点击查看</div>`;
+          }
+        }
+
+        const likes = post.likes || [];
+        const isLiked = likes.includes(clientId);
+        html += `<div class="post-actions">
+            <span class="like-btn ${isLiked ? 'liked':''}" onclick="toggleLike('${post.id}', event)">
+                <span>${isLiked ? '❤' : '♡'}</span> <span>${likes.length}</span>
+            </span>
+        </div>`;
+
+        el.innerHTML = html;
+        container.appendChild(el);
+      });
+  } catch (err) {
+      console.error("渲染崩溃:", err);
+      container.innerHTML = "<div style='color:#ff9999; text-align:center; margin-top:20px;'>[ 数据格式异常，无法渲染列表 ]</div>";
+  }
 }
 
 function escapeHTML(str) {
   if (!str) return '';
-  return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag]));
+  return String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag]));
 }
 
 /* ---------- 启动 ---------- */
