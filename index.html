@@ -26,7 +26,6 @@
         cursor: pointer; 
     }
     
-    /* 发光小圆点 */
     .admin-dot {
         display: inline-block; width: 6px; height: 6px; background: #fff; border-radius: 50%;
         margin-left: 6px; vertical-align: middle;
@@ -154,7 +153,6 @@
     }
     @keyframes blink-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
-    /* 幽灵手势菜单 */
     #admin-context-menu {
         display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 200;
         background: rgba(15,15,15,.98); border-top: 1px solid rgba(255,255,255,.3);
@@ -189,7 +187,6 @@
     
     <div class="nav">
         <div class="nav-left">
-            <!-- 更新按钮，强制重新拉取 -->
             <div class="nav-item">[ <a onclick="manualRefresh()" data-i18n="nav_update">更新</a> ]</div>
             <div class="nav-item">[ <a onclick="randomPost()" data-i18n="nav_random">随机</a> ]</div>
             <div class="nav-item" id="user-status">信号: 访客</div>
@@ -506,7 +503,7 @@ document.addEventListener('click', e => {
   if (!e.target.closest('.nav-right')) menu.style.display = 'none';
 });
 
-// 🔥 纯切换视图，不触发网络请求
+// 🔥 暴力重置视图，彻底告别白屏
 function goHome() {
   activePanelId = null;
   viewingPostId = null;
@@ -515,12 +512,18 @@ function goHome() {
   document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
   document.getElementById('gear-menu').style.display = 'none';
   
-  document.getElementById('search-container').classList.remove('hidden');
-  document.getElementById('list-view').classList.remove('hidden');
+  // 强制显示列表和搜索框
+  document.getElementById('search-container').style.display = 'flex';
+  document.getElementById('list-view').style.display = 'block';
   document.getElementById('post-detail-view').style.display = 'none';
-  if (hasAnnouncement) document.getElementById('announcement-board').style.display = 'block';
   
-  renderMainView(); // 直接用本地数据渲染，不联网
+  if (hasAnnouncement) {
+      document.getElementById('announcement-board').style.display = 'block';
+  } else {
+      document.getElementById('announcement-board').style.display = 'none';
+  }
+  
+  renderMainView(); 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -542,9 +545,10 @@ function togglePanel(targetId) {
     activePanelId = targetId;
     target.style.display = 'block';
     
-    document.getElementById('search-container').classList.add('hidden');
-    document.getElementById('list-view').classList.add('hidden');
-    document.getElementById('post-detail-view').classList.add('hidden');
+    // 强制隐藏列表和搜索框
+    document.getElementById('search-container').style.display = 'none';
+    document.getElementById('list-view').style.display = 'none';
+    document.getElementById('post-detail-view').style.display = 'none';
     document.getElementById('announcement-board').style.display = 'none';
     
     if (targetId === 'profile-panel') openProfile();
@@ -557,13 +561,13 @@ function renderMainView() {
   
   if (viewingPostId) {
     document.getElementById('post-detail-view').style.display = 'block';
-    document.getElementById('search-container').classList.add('hidden');
-    document.getElementById('list-view').classList.add('hidden');
+    document.getElementById('search-container').style.display = 'none';
+    document.getElementById('list-view').style.display = 'none';
     document.getElementById('announcement-board').style.display = 'none';
   } else {
     document.getElementById('post-detail-view').style.display = 'none';
-    document.getElementById('search-container').classList.remove('hidden');
-    document.getElementById('list-view').classList.remove('hidden');
+    document.getElementById('search-container').style.display = 'flex';
+    document.getElementById('list-view').style.display = 'block';
     if (hasAnnouncement) document.getElementById('announcement-board').style.display = 'block';
     renderList();
   }
@@ -748,7 +752,6 @@ function adminLogout() {
 async function loadData(isManual = false) {
   const container = document.getElementById('posts-container');
   
-  // 只有在手动刷新，或者完全没数据的时候，才显示加载动画
   if (isManual || Object.keys(postsData).length === 0) {
       container.innerHTML = "<div class='loading-text'>正在连接以太...</div>";
   }
@@ -764,7 +767,6 @@ async function loadData(isManual = false) {
     const data = await res.json();
     postsData = data || {};
     
-    // 成功拿到数据后，静默渲染，覆盖加载动画
     renderMainView();
     if (activePanelId === 'profile-panel') openProfile(); 
   } catch (e) { 
@@ -772,7 +774,6 @@ async function loadData(isManual = false) {
     if(Object.keys(postsData).length === 0) {
         container.innerHTML = "<div class='error-text'>[ 信号中断，请点击更新重试 ]</div>";
     } else {
-        // 如果已经有数据，报错就静默处理，不破坏现有列表
         console.warn("网络不佳，保留原列表显示");
     }
   }
@@ -971,14 +972,22 @@ function openDetail(id) {
   
   document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
   
-  document.getElementById('search-container').classList.add('hidden');
-  document.getElementById('list-view').classList.add('hidden');
+  document.getElementById('search-container').style.display = 'none';
+  document.getElementById('list-view').style.display = 'none';
   document.getElementById('announcement-board').style.display = 'none';
   document.getElementById('post-detail-view').style.display = 'block';
   
   const post = postsData[id];
   const dict = i18n[currentLang];
-  if (!post) return;
+  if (!post) {
+      document.getElementById('detail-content-container').innerHTML = `
+          <div class="error-text">[ 信号丢失，该帖子可能已损坏或网络未连通 ]</div>
+          <div style="text-align:center; margin-top:20px;">
+             <button onclick="closeDetail()" class="nav-btn">返回列表</button>
+          </div>
+      `;
+      return;
+  }
   
   let handleHtml = escapeHTML(post.handle);
   if (isSuperAdmin(post.handle)) handleHtml += '<span class="admin-dot"></span>';
@@ -1195,24 +1204,13 @@ window.onload = () => {
     isAdmin = true;
     document.getElementById('admin-badge').innerText = ' ● ADMIN';
     document.getElementById('image-upload-row').style.display = 'block';
+    document.getElementById('admin-login-view').style.display = 'none';
+    document.getElementById('admin-console-view').style.display = 'block';
   }
   
   updateUserUI();
   loadConfig();
-  loadData(true); // 首次进入网页，显示加载提示
-  
-  setInterval(() => { 
-      // 每 30 秒静默拉取一次最新数据，不显示加载动画，不打断用户操作
-      if(!activePanelId && !viewingPostId) {
-          fetch(`${DB_URL}/posts.json?t=${Date.now()}`)
-            .then(r => r.json())
-            .then(data => { 
-                postsData = data || {}; 
-                renderMainView(); 
-            })
-            .catch(e => console.log("后台静默刷新失败"));
-      } 
-  }, 30000);
+  loadData(true); 
 };
 </script>
 </body>
