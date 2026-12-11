@@ -23,7 +23,7 @@
         font-weight:800; font-size:20px; letter-spacing:2px; color:#fff;
         border-bottom:1px solid rgba(255,255,255,.35); padding-bottom:8px; margin:0 0 12px;
         text-shadow:0 2px 10px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.7);
-        cursor: pointer; /* 提示可以点击 */
+        cursor: pointer; 
     }
     
     .nav { margin-bottom:20px; font-size:12px; color:#ccc; display:flex; justify-content:space-between; align-items:center; text-shadow:0 1px 4px rgba(0,0,0,.9); position:relative; }
@@ -78,6 +78,14 @@
     }
     .panel h3 { margin:0 0 15px; color:#fff; font-family:"Shippori Mincho B1","Songti SC",serif; font-size:16px; border-bottom:1px dashed rgba(255,255,255,.2); padding-bottom:8px; }
     
+    /* 独立的公告板 */
+    #announcement-board {
+        display:none; padding:10px 14px; margin-bottom:20px; border-radius:12px;
+        border:1px solid rgba(255,255,255,.35); background:rgba(0,0,0,.7); 
+        backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+        color:#fff; font-size:13px;
+    }
+
     .post {
         background:rgba(0,0,0,.55); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
         border:1px solid rgba(255,255,255,.08); border-radius:12px;
@@ -123,9 +131,15 @@
 
     .hidden { display: none !important; }
     
-    /* 统一面板底部的关闭按钮样式 */
     .close-panel-btn { background: transparent; color: #aaa; border: 1px dashed #555; width: 100%; text-align: center; margin-top: 15px; font-weight: normal; }
     .close-panel-btn:hover { background: rgba(255,255,255,.1); color: #fff; border-color: #fff; }
+
+    /* 打字机光标 */
+    .type-cursor {
+        display: inline-block; width: 8px; height: 14px; background-color: #fff;
+        animation: blink-cursor 0.8s infinite; vertical-align: middle; margin-left: 2px;
+    }
+    @keyframes blink-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 </style>
 </head>
 <body>
@@ -136,8 +150,8 @@
     
     <div class="nav">
         <div class="nav-left">
-            <!-- 更新按钮也用来返回主页 -->
             <div>[ <a onclick="goHome()" data-i18n="nav_update">更新</a> ]</div>
+            <div>[ <a onclick="randomPost()" data-i18n="nav_random">随机</a> ]</div>
             <div id="user-status">信号: 访客</div>
         </div>
         <div class="nav-right">
@@ -153,13 +167,12 @@
         </div>
     </div>
 
-    <div id="announcement-board" class="panel" style="padding:10px 14px; margin-bottom:20px; border-color:rgba(255,255,255,.35); color:#fff; display:none;">
+    <!-- 独立的公告板 -->
+    <div id="announcement-board">
         <strong data-i18n="notice_title">[ 站长公告 ]</strong> <span id="announcement-text"></span>
     </div>
 
     <!-- ================= 面板区 ================= -->
-    
-    <!-- 登录面板 -->
     <div id="auth-panel" class="panel">
         <h3 id="auth-title" data-i18n="auth_title_login">登录以太</h3>
         <input type="text" id="auth-user" placeholder="唯一的以太坐标 (账号名)" data-i18n-ph="auth_user_ph" maxlength="20">
@@ -176,7 +189,6 @@
         <button class="close-panel-btn" onclick="goHome()" data-i18n="btn_back_list">[ 返回帖子列表 ]</button>
     </div>
 
-    <!-- 个人主页面板 -->
     <div id="profile-panel" class="panel">
         <h3 data-i18n="profile_title">[ 我的以太坐标 ]</h3>
         <div style="display:flex; align-items:center; gap:20px; margin-bottom:20px;">
@@ -188,12 +200,10 @@
         </div>
         <button onclick="logout()" style="border-color:#ff9999; color:#ff9999;" data-i18n="btn_logout">退出登录</button>
         <button onclick="togglePanel('profile-panel')" data-i18n="btn_close">关闭主页</button>
-        
         <div id="my-posts-container" style="margin-top:20px; border-top:1px dashed #444; padding-top:15px;"></div>
         <button class="close-panel-btn" onclick="goHome()" data-i18n="btn_back_list">[ 返回帖子列表 ]</button>
     </div>
 
-    <!-- 管理员面板 -->
     <div id="admin-panel" class="panel">
         <h3 data-i18n="admin_title">[ 以太管理者 ]</h3>
         <div id="admin-login-view">
@@ -216,11 +226,9 @@
                 <button onclick="adminLogout()" data-i18n="btn_admin_logout">退出管理员</button>
             </div>
         </div>
-        <!-- 补上了管理面板的返回按钮 -->
         <button class="close-panel-btn" onclick="goHome()" data-i18n="btn_back_list">[ 返回帖子列表 ]</button>
     </div>
 
-    <!-- 发帖面板 -->
     <div id="post-form-wrapper" class="panel">
         <h3 data-i18n="form_title">[ 向以太发送信号 ]</h3>
         <input type="text" id="post-title" placeholder="TITLE (标题)" data-i18n-ph="form_title_ph" maxlength="50">
@@ -236,7 +244,6 @@
     </div>
 
     <!-- ================= 视图区 ================= -->
-    
     <div id="search-container">
         <input type="text" id="search-input" placeholder="搜索..." data-i18n-ph="search_ph" oninput="handleSearch()">
     </div>
@@ -275,6 +282,8 @@ const pageSize = 5;
 let currentSearchTerm = '';
 let activePanelId = null;
 let viewingPostId = null;
+let hasAnnouncement = false;
+let typeTimer = null;
 
 let clientId = localStorage.getItem('lily_client_id');
 if (!clientId) {
@@ -285,7 +294,7 @@ if (!clientId) {
 let currentLang = localStorage.getItem('lily_lang') || 'zh-CN';
 const i18n = {
     'zh-CN': {
-        nav_update: "更新", nav_guest: "信号: 访客", nav_user: "坐标: ",
+        nav_update: "更新", nav_random: "随机", nav_guest: "信号: 访客", nav_user: "坐标: ",
         btn_msg: "留言", menu_settings: "设定", menu_auth: "登录 / 注册", menu_profile: "我的主页", menu_admin: "以太管理者",
         notice_title: "[ 站长公告 ]", search_ph: "搜索以太记忆...",
         auth_title_login: "登录以太", auth_title_reg: "创建以太坐标",
@@ -300,12 +309,12 @@ const i18n = {
         form_title: "[ 向以太发送信号 ]", form_title_ph: "TITLE (标题)", form_msg_ph: "MESSAGE (正文)",
         form_img_label: "附带图片 (仅管理员):", form_notice: "* SYSTEM NOTICE: 发布即表示你同意将本信号的所有权永久移交至本站。",
         btn_send: "[ 发送至以太 ]", page_prev: "上一页", page_next: "下一页", btn_back: "[ < 返回列表 ]",
-        btn_back_list: "[ 返回帖子列表 ]", /* 新增文案 */
+        btn_back_list: "[ 返回帖子列表 ]", 
         loading: "正在连接以太...", no_signal: "[ 这里没有任何信号 ]", reply_btn: "回复", del_btn: "✕ 摧毁", del_reply: "×删除回复",
         read_more: "[ 展开阅读全文 ]"
     },
     'zh-TW': {
-        nav_update: "更新", nav_guest: "信號: 訪客", nav_user: "座標: ",
+        nav_update: "更新", nav_random: "隨機", nav_guest: "信號: 訪客", nav_user: "座標: ",
         btn_msg: "留言", menu_settings: "設定", menu_auth: "登入 / 註冊", menu_profile: "我的主頁", menu_admin: "以太管理者",
         notice_title: "[ 站長公告 ]", search_ph: "搜尋以太記憶...",
         auth_title_login: "登入以太", auth_title_reg: "創建以太座標",
@@ -325,7 +334,7 @@ const i18n = {
         read_more: "[ 展開閱讀全文 ]"
     },
     'ja': {
-        nav_update: "更新", nav_guest: "信号: ゲスト", nav_user: "座標: ",
+        nav_update: "更新", nav_random: "ランダム", nav_guest: "信号: ゲスト", nav_user: "座標: ",
         btn_msg: "メッセージ", menu_settings: "設定", menu_auth: "ログイン / 登録", menu_profile: "マイページ", menu_admin: "管理者",
         notice_title: "[ 管理者からのお知らせ ]", search_ph: "エーテルの記憶を検索...",
         auth_title_login: "ログイン", auth_title_reg: "アカウント作成",
@@ -345,7 +354,7 @@ const i18n = {
         read_more: "[ 全文を読む ]"
     },
     'en': {
-        nav_update: "Reload", nav_guest: "Signal: Guest", nav_user: "Coord: ",
+        nav_update: "Reload", nav_random: "Random", nav_guest: "Signal: Guest", nav_user: "Coord: ",
         btn_msg: "Message", menu_settings: "Settings", menu_auth: "Login / Register", menu_profile: "My Profile", menu_admin: "Admin",
         notice_title: "[ Notice ]", search_ph: "Search ether memories...",
         auth_title_login: "Login to Ether", auth_title_reg: "Create Coord",
@@ -365,6 +374,14 @@ const i18n = {
         read_more: "[ Read More ]"
     }
 };
+
+/* ---------- 核心工具：密码加密 ---------- */
+async function hashPassword(password) {
+    const msgBuffer = new TextEncoder().encode(password);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
 
 /* ---------- 语言与系统初始化 ---------- */
 function cycleLang() {
@@ -423,7 +440,7 @@ function containsBadWord(text) {
   return BAD_WORDS.some(w => text.toLowerCase().includes(w.toLowerCase()));
 }
 
-/* ---------- 核心 UI 逻辑：手风琴互斥 & 返回主页 ---------- */
+/* ---------- 视图与 UI 控制 ---------- */
 function toggleGear() {
   const menu = document.getElementById('gear-menu');
   menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
@@ -433,18 +450,20 @@ document.addEventListener('click', e => {
   if (!e.target.closest('.nav-right')) menu.style.display = 'none';
 });
 
-// 统一的“返回主页/列表”函数
 function goHome() {
   activePanelId = null;
   viewingPostId = null;
+  if(typeTimer) clearInterval(typeTimer);
+  
   document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
   document.getElementById('gear-menu').style.display = 'none';
   
   document.getElementById('search-container').classList.remove('hidden');
   document.getElementById('list-view').classList.remove('hidden');
   document.getElementById('post-detail-view').style.display = 'none';
+  if (hasAnnouncement) document.getElementById('announcement-board').style.display = 'block';
   
-  loadData(); // 顺便刷新一下数据
+  loadData(); 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -455,8 +474,7 @@ function togglePanel(targetId) {
   const target = document.getElementById(targetId);
   
   if (activePanelId === targetId) {
-    // 点了一样的，等于关闭，回主页
-    goHome();
+    goHome(); 
   } else {
     activePanelId = targetId;
     target.style.display = 'block';
@@ -464,6 +482,7 @@ function togglePanel(targetId) {
     document.getElementById('search-container').classList.add('hidden');
     document.getElementById('list-view').classList.add('hidden');
     document.getElementById('post-detail-view').classList.add('hidden');
+    document.getElementById('announcement-board').style.display = 'none';
     
     if (targetId === 'profile-panel') openProfile();
     target.scrollIntoView({behavior:'smooth'});
@@ -477,15 +496,17 @@ function renderMainView() {
     document.getElementById('post-detail-view').style.display = 'block';
     document.getElementById('search-container').classList.add('hidden');
     document.getElementById('list-view').classList.add('hidden');
+    document.getElementById('announcement-board').style.display = 'none';
   } else {
     document.getElementById('post-detail-view').style.display = 'none';
     document.getElementById('search-container').classList.remove('hidden');
     document.getElementById('list-view').classList.remove('hidden');
+    if (hasAnnouncement) document.getElementById('announcement-board').style.display = 'block';
     renderList();
   }
 }
 
-/* ---------- 登录/注册/头像 ---------- */
+/* ---------- 登录/注册/头像 (含兼容与加密) ---------- */
 function switchAuthMode() {
   isRegisterMode = !isRegisterMode;
   const dict = i18n[currentLang];
@@ -503,6 +524,7 @@ async function submitAuth() {
   try {
     const res = await fetch(`${DB_URL}/users/${encodeURIComponent(user)}.json`);
     const existing = await res.json();
+    const hashedPass = await hashPassword(pass);
 
     if (isRegisterMode) {
       if (existing) return alert('该以太坐标已被占用');
@@ -511,12 +533,23 @@ async function submitAuth() {
       if (fileInput.files.length) avatar = await compressImage(fileInput.files[0], 100, 0.6);
       
       await fetch(`${DB_URL}/users/${encodeURIComponent(user)}.json`, {
-        method: 'PUT', body: JSON.stringify({ password: pass, avatar })
+        method: 'PUT', body: JSON.stringify({ password: hashedPass, avatar })
       });
       alert('注册成功，已自动登录');
       loginSuccess(user, avatar);
     } else {
-      if (!existing || existing.password !== pass) return alert('账号不存在或密码错误');
+      // 兼容老账号逻辑：如果加密密码不对，再对比一次明文密码
+      if (!existing || (existing.password !== hashedPass && existing.password !== pass)) {
+        return alert('账号不存在或密码错误');
+      }
+      
+      // 如果是老账号（明文密码登录成功），自动静默升级为加密密码
+      if (existing.password === pass && existing.password !== hashedPass) {
+        await fetch(`${DB_URL}/users/${encodeURIComponent(user)}.json`, {
+          method: 'PATCH', body: JSON.stringify({ password: hashedPass })
+        });
+      }
+      
       alert('登录成功');
       loginSuccess(user, existing.avatar);
     }
@@ -526,7 +559,7 @@ async function submitAuth() {
 function loginSuccess(user, avatar) {
   currentUser = { username: user, avatar };
   localStorage.setItem('lily_user', JSON.stringify(currentUser));
-  goHome(); // 登录成功直接回主页
+  goHome(); 
   updateUserUI();
 }
 
@@ -569,7 +602,7 @@ function updateUserUI() {
   }
 }
 
-/* ---------- 个人主页渲染 ---------- */
+/* ---------- 个人主页 ---------- */
 function openProfile() {
   if (!currentUser) return;
   
@@ -633,7 +666,7 @@ function adminLogout() {
   goHome();
 }
 
-/* ---------- 网络请求 ---------- */
+/* ---------- 网络请求与配置 ---------- */
 async function loadData() {
   try {
     const res = await fetch(`${DB_URL}/posts.json?t=${Date.now()}`);
@@ -647,10 +680,18 @@ async function loadConfig() {
   try {
     const res = await fetch(`${DB_URL}/config.json?t=${Date.now()}`);
     configData = await res.json() || {};
+    
     if (configData.announcement) {
+      hasAnnouncement = true;
       document.getElementById('announcement-text').innerText = configData.announcement;
-      document.getElementById('announcement-board').style.display = 'block';
+      if (!activePanelId && !viewingPostId) {
+        document.getElementById('announcement-board').style.display = 'block';
+      }
+    } else {
+      hasAnnouncement = false;
+      document.getElementById('announcement-board').style.display = 'none';
     }
+
     if (configData.bgImage) {
       document.getElementById('bg-layer').style.backgroundImage = `url(${configData.bgImage})`;
       document.getElementById('bg-layer').style.display = 'block';
@@ -682,7 +723,7 @@ async function submitPost() {
     document.getElementById('post-message').value = '';
     document.getElementById('post-image').value = '';
     currentPage = 1;
-    goHome(); // 发送完直接回主页看新帖
+    goHome(); 
   } catch (e) { alert('发送失败'); }
 }
 
@@ -739,20 +780,32 @@ async function deletePost(id, event) {
     document.getElementById('post-detail-view').style.display = 'none';
     document.getElementById('list-view').classList.remove('hidden');
     document.getElementById('search-container').classList.remove('hidden');
+    if (hasAnnouncement) document.getElementById('announcement-board').style.display = 'block';
     
     if (activePanelId === 'profile-panel') openProfile();
     loadData();
   } catch(e) { alert("删除失败"); }
 }
 
-/* ---------- 详情页渲染 ---------- */
+/* ---------- 随机以太 ---------- */
+function randomPost() {
+    const keys = Object.keys(postsData);
+    if (keys.length === 0) return alert('以太中没有任何记忆。');
+    const randomId = keys[Math.floor(Math.random() * keys.length)];
+    openDetail(randomId);
+}
+
+/* ---------- 详情页渲染 & 打字机效果 ---------- */
 function openDetail(id) {
   viewingPostId = id;
   activePanelId = null;
+  if(typeTimer) clearInterval(typeTimer);
+  
   document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
   
   document.getElementById('search-container').classList.add('hidden');
   document.getElementById('list-view').classList.add('hidden');
+  document.getElementById('announcement-board').style.display = 'none';
   document.getElementById('post-detail-view').style.display = 'block';
   
   const post = postsData[id];
@@ -769,7 +822,7 @@ function openDetail(id) {
           <span>/ DATE: ${fmt(post.createdAt)}</span>
       </div>
       <div class="post-title" style="font-size:18px; margin-bottom:15px;">${escapeHTML(post.title)}</div>
-      <div class="post-content" style="font-size:14px;">${escapeHTML(post.content)}</div>`;
+      <div class="post-content" style="font-size:14px;" id="typewriter-target"></div>`;
       
   if (post.image) html += `<img src="${post.image}" class="post-image">`;
   
@@ -795,10 +848,27 @@ function openDetail(id) {
 
   document.getElementById('detail-content-container').innerHTML = html;
   window.scrollTo(0,0);
+  
+  // 执行打字机效果
+  typeWriter(escapeHTML(post.content || ''), 0);
+}
+
+function typeWriter(text, i) {
+    const target = document.getElementById('typewriter-target');
+    if (!target) return;
+    
+    if (i < text.length) {
+        target.innerHTML = text.substring(0, i + 1) + '<span class="type-cursor"></span>';
+        i++;
+        typeTimer = setTimeout(() => typeWriter(text, i), 15);
+    } else {
+        target.innerHTML = text; 
+    }
 }
 
 function closeDetail() {
   viewingPostId = null;
+  if(typeTimer) clearInterval(typeTimer);
   document.getElementById('post-detail-view').style.display = 'none';
   renderMainView();
 }
