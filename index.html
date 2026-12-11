@@ -23,6 +23,7 @@
         font-weight:800; font-size:20px; letter-spacing:2px; color:#fff;
         border-bottom:1px solid rgba(255,255,255,.35); padding-bottom:8px; margin:0 0 12px;
         text-shadow:0 2px 10px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.7);
+        cursor: pointer; /* 提示可以点击 */
     }
     
     .nav { margin-bottom:20px; font-size:12px; color:#ccc; display:flex; justify-content:space-between; align-items:center; text-shadow:0 1px 4px rgba(0,0,0,.9); position:relative; }
@@ -68,18 +69,15 @@
     }
     button:hover { background:#fff; color:#000; border-color:#fff; }
 
-    /* 搜索与列表区 */
     #search-container { display:flex; margin-bottom:20px; }
     #search-container input { margin-bottom:0; border-radius: 20px; }
 
-    /* 沉浸面板 (手风琴互斥) */
     .panel {
         display:none; background:rgba(0,0,0,.7); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
         border:1px solid rgba(255,255,255,.15); padding:20px; margin-bottom:20px; border-radius:12px;
     }
     .panel h3 { margin:0 0 15px; color:#fff; font-family:"Shippori Mincho B1","Songti SC",serif; font-size:16px; border-bottom:1px dashed rgba(255,255,255,.2); padding-bottom:8px; }
     
-    /* 帖子卡片 */
     .post {
         background:rgba(0,0,0,.55); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
         border:1px solid rgba(255,255,255,.08); border-radius:12px;
@@ -94,7 +92,6 @@
     
     .post-title { font-family:"Shippori Mincho B1","Noto Serif JP","Songti SC",serif; font-weight:700; color:#fff; margin-bottom:10px; font-size:15px; word-break:break-word; }
     
-    /* 长贴渐隐折叠 */
     .post-content-wrap { position: relative; max-height: 220px; overflow: hidden; margin-bottom:10px; }
     .post-content { white-space:pre-wrap; line-height:1.6; word-break:break-word; color:#e8e8e8; }
     .post-fade { position: absolute; bottom: 0; left: 0; right: 0; height: 60px; background: linear-gradient(to bottom, transparent, rgba(15,15,15,0.9)); pointer-events: none; }
@@ -108,7 +105,6 @@
     .like-btn.liked { color:#fff; font-weight:bold; }
     .del-btn { color:#ff9999 !important; font-weight:bold; text-decoration:none; }
 
-    /* 详情页专用 */
     #post-detail-view { display: none; }
     .back-btn { margin-bottom: 20px; cursor: pointer; color: #aaa; font-size: 13px; display:inline-block; padding: 5px 15px; border: 1px solid #444; border-radius: 20px; }
     .back-btn:hover { color: #fff; border-color: #fff; }
@@ -119,7 +115,6 @@
     .admin-badge { color:#fff; font-size:12px; margin-left:8px; animation:blink 2s infinite; }
     @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
 
-    /* 个人主页相关 */
     .profile-avatar-text { width:60px; height:60px; border-radius:50%; border:1px solid #555; display:flex; align-items:center; justify-content:center; font-size:24px; color:#fff; background:rgba(0,0,0,.5); font-family:'Shippori Mincho B1',serif; }
     #profile-avatar-container { cursor: pointer; position: relative; transition: opacity .2s; }
     #profile-avatar-container:hover { opacity: 0.7; }
@@ -127,17 +122,22 @@
     #profile-avatar-container:hover::after { opacity: 1; }
 
     .hidden { display: none !important; }
+    
+    /* 统一面板底部的关闭按钮样式 */
+    .close-panel-btn { background: transparent; color: #aaa; border: 1px dashed #555; width: 100%; text-align: center; margin-top: 15px; font-weight: normal; }
+    .close-panel-btn:hover { background: rgba(255,255,255,.1); color: #fff; border-color: #fff; }
 </style>
 </head>
 <body>
 <div id="bg-layer"></div>
 <div id="bg-mask"></div>
 <div class="content-wrapper">
-    <h1>N4mi33yaku - Lily Holic BBS<span id="admin-badge" class="admin-badge"></span></h1>
+    <h1 onclick="goHome()">N4mi33yaku - Lily Holic BBS<span id="admin-badge" class="admin-badge"></span></h1>
     
     <div class="nav">
         <div class="nav-left">
-            <div>[ <a onclick="loadData()" data-i18n="nav_update">更新</a> ]</div>
+            <!-- 更新按钮也用来返回主页 -->
+            <div>[ <a onclick="goHome()" data-i18n="nav_update">更新</a> ]</div>
             <div id="user-status">信号: 访客</div>
         </div>
         <div class="nav-right">
@@ -153,7 +153,6 @@
         </div>
     </div>
 
-    <!-- 公告 (不参与互斥隐藏) -->
     <div id="announcement-board" class="panel" style="padding:10px 14px; margin-bottom:20px; border-color:rgba(255,255,255,.35); color:#fff; display:none;">
         <strong data-i18n="notice_title">[ 站长公告 ]</strong> <span id="announcement-text"></span>
     </div>
@@ -174,6 +173,7 @@
         <div style="margin-top:10px; font-size:12px; cursor:pointer; text-decoration:underline;" onclick="switchAuthMode()">
             <span id="auth-switch-text" data-i18n="switch_to_reg">没有账号？去注册</span>
         </div>
+        <button class="close-panel-btn" onclick="goHome()" data-i18n="btn_back_list">[ 返回帖子列表 ]</button>
     </div>
 
     <!-- 个人主页面板 -->
@@ -189,8 +189,8 @@
         <button onclick="logout()" style="border-color:#ff9999; color:#ff9999;" data-i18n="btn_logout">退出登录</button>
         <button onclick="togglePanel('profile-panel')" data-i18n="btn_close">关闭主页</button>
         
-        <!-- 我的帖子列表将渲染在这里 -->
         <div id="my-posts-container" style="margin-top:20px; border-top:1px dashed #444; padding-top:15px;"></div>
+        <button class="close-panel-btn" onclick="goHome()" data-i18n="btn_back_list">[ 返回帖子列表 ]</button>
     </div>
 
     <!-- 管理员面板 -->
@@ -216,6 +216,8 @@
                 <button onclick="adminLogout()" data-i18n="btn_admin_logout">退出管理员</button>
             </div>
         </div>
+        <!-- 补上了管理面板的返回按钮 -->
+        <button class="close-panel-btn" onclick="goHome()" data-i18n="btn_back_list">[ 返回帖子列表 ]</button>
     </div>
 
     <!-- 发帖面板 -->
@@ -230,22 +232,20 @@
         <div class="system-notice" data-i18n="form_notice">* SYSTEM NOTICE: 发布即表示你同意将本信号的所有权永久移交至本站。</div>
         <button onclick="submitPost()" data-i18n="btn_send">[ 发送至以太 ]</button>
         <button onclick="togglePanel('post-form-wrapper')" data-i18n="btn_close">关闭</button>
+        <button class="close-panel-btn" onclick="goHome()" data-i18n="btn_back_list">[ 返回帖子列表 ]</button>
     </div>
 
     <!-- ================= 视图区 ================= -->
     
-    <!-- 搜索框 (面板打开时会隐藏) -->
     <div id="search-container">
         <input type="text" id="search-input" placeholder="搜索..." data-i18n-ph="search_ph" oninput="handleSearch()">
     </div>
 
-    <!-- 独立详情页 -->
     <div id="post-detail-view">
         <div class="back-btn" onclick="closeDetail()" data-i18n="btn_back">[ < 返回列表 ]</div>
         <div id="detail-content-container"></div>
     </div>
 
-    <!-- 列表页 -->
     <div id="list-view">
         <div id="posts-container">正在连接以太...</div>
         <div class="pagination" id="pagination-controls" style="display:none;">
@@ -255,7 +255,6 @@
         </div>
     </div>
 
-    <!-- 隐藏的修改头像 Input -->
     <input type="file" id="update-avatar-input" accept="image/*" style="display:none;" onchange="updateAvatar(this)">
 </div>
 
@@ -274,8 +273,8 @@ let configData = { announcement: '', bgImage: '' };
 let currentPage = 1;
 const pageSize = 5;
 let currentSearchTerm = '';
-let activePanelId = null; // 当前打开的面板
-let viewingPostId = null; // 当前正在查看的帖子详情
+let activePanelId = null;
+let viewingPostId = null;
 
 let clientId = localStorage.getItem('lily_client_id');
 if (!clientId) {
@@ -283,7 +282,6 @@ if (!clientId) {
   localStorage.setItem('lily_client_id', clientId);
 }
 
-// 🌐 多语言字典
 let currentLang = localStorage.getItem('lily_lang') || 'zh-CN';
 const i18n = {
     'zh-CN': {
@@ -302,6 +300,7 @@ const i18n = {
         form_title: "[ 向以太发送信号 ]", form_title_ph: "TITLE (标题)", form_msg_ph: "MESSAGE (正文)",
         form_img_label: "附带图片 (仅管理员):", form_notice: "* SYSTEM NOTICE: 发布即表示你同意将本信号的所有权永久移交至本站。",
         btn_send: "[ 发送至以太 ]", page_prev: "上一页", page_next: "下一页", btn_back: "[ < 返回列表 ]",
+        btn_back_list: "[ 返回帖子列表 ]", /* 新增文案 */
         loading: "正在连接以太...", no_signal: "[ 这里没有任何信号 ]", reply_btn: "回复", del_btn: "✕ 摧毁", del_reply: "×删除回复",
         read_more: "[ 展开阅读全文 ]"
     },
@@ -321,6 +320,7 @@ const i18n = {
         form_title: "[ 向以太發送信號 ]", form_title_ph: "TITLE (標題)", form_msg_ph: "MESSAGE (正文)",
         form_img_label: "附帶圖片 (僅管理員):", form_notice: "* SYSTEM NOTICE: 發布即表示你同意將本信號的所有權永久移交至本站。",
         btn_send: "[ 發送至以太 ]", page_prev: "上一頁", page_next: "下一頁", btn_back: "[ < 返回列表 ]",
+        btn_back_list: "[ 返回帖子列表 ]",
         loading: "正在連接以太...", no_signal: "[ 這裡沒有任何信號 ]", reply_btn: "回覆", del_btn: "✕ 摧毀", del_reply: "×刪除回覆",
         read_more: "[ 展開閱讀全文 ]"
     },
@@ -340,6 +340,7 @@ const i18n = {
         form_title: "[ エーテルへ送信 ]", form_title_ph: "TITLE (タイトル)", form_msg_ph: "MESSAGE (本文)",
         form_img_label: "画像 (管理者のみ):", form_notice: "* SYSTEM NOTICE: 送信すると、この信号の所有権は永久にサイトに譲渡されます。",
         btn_send: "[ エーテルへ送信 ]", page_prev: "前へ", page_next: "次へ", btn_back: "[ < 戻る ]",
+        btn_back_list: "[ 投稿一覧へ戻る ]",
         loading: "接続中...", no_signal: "[ 信号がありません ]", reply_btn: "返信", del_btn: "✕ 削除", del_reply: "×返信削除",
         read_more: "[ 全文を読む ]"
     },
@@ -359,6 +360,7 @@ const i18n = {
         form_title: "[ Send to Ether ]", form_title_ph: "TITLE", form_msg_ph: "MESSAGE",
         form_img_label: "Image (Admin only):", form_notice: "* SYSTEM NOTICE: By publishing, you agree to transfer all ownership to this site.",
         btn_send: "[ Send ]", page_prev: "Prev", page_next: "Next", btn_back: "[ < Back ]",
+        btn_back_list: "[ Back to List ]",
         loading: "Connecting...", no_signal: "[ No Signal ]", reply_btn: "Reply", del_btn: "✕ Delete", del_reply: "×Del Reply",
         read_more: "[ Read More ]"
     }
@@ -421,7 +423,7 @@ function containsBadWord(text) {
   return BAD_WORDS.some(w => text.toLowerCase().includes(w.toLowerCase()));
 }
 
-/* ---------- 核心 UI 逻辑：手风琴互斥 ---------- */
+/* ---------- 核心 UI 逻辑：手风琴互斥 & 返回主页 ---------- */
 function toggleGear() {
   const menu = document.getElementById('gear-menu');
   menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
@@ -431,22 +433,34 @@ document.addEventListener('click', e => {
   if (!e.target.closest('.nav-right')) menu.style.display = 'none';
 });
 
+// 统一的“返回主页/列表”函数
+function goHome() {
+  activePanelId = null;
+  viewingPostId = null;
+  document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
+  document.getElementById('gear-menu').style.display = 'none';
+  
+  document.getElementById('search-container').classList.remove('hidden');
+  document.getElementById('list-view').classList.remove('hidden');
+  document.getElementById('post-detail-view').style.display = 'none';
+  
+  loadData(); // 顺便刷新一下数据
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function togglePanel(targetId) {
-  // 关闭所有面板
   const allPanels = ['auth-panel', 'profile-panel', 'admin-panel', 'post-form-wrapper'];
   allPanels.forEach(id => { document.getElementById(id).style.display = 'none'; });
   
   const target = document.getElementById(targetId);
   
-  // 如果点的是当前已经打开的，就关闭并显示列表
   if (activePanelId === targetId) {
-    activePanelId = null;
-    target.style.display = 'none';
-    renderMainView(); // 恢复列表和搜索
+    // 点了一样的，等于关闭，回主页
+    goHome();
   } else {
-    // 打开新面板，隐藏列表和搜索
     activePanelId = targetId;
     target.style.display = 'block';
+    
     document.getElementById('search-container').classList.add('hidden');
     document.getElementById('list-view').classList.add('hidden');
     document.getElementById('post-detail-view').classList.add('hidden');
@@ -456,9 +470,8 @@ function togglePanel(targetId) {
   }
 }
 
-/* 渲染主视图（列表与搜索） */
 function renderMainView() {
-  if (activePanelId) return; // 如果有面板开着，不显示列表
+  if (activePanelId) return; 
   
   if (viewingPostId) {
     document.getElementById('post-detail-view').style.display = 'block';
@@ -513,7 +526,7 @@ async function submitAuth() {
 function loginSuccess(user, avatar) {
   currentUser = { username: user, avatar };
   localStorage.setItem('lily_user', JSON.stringify(currentUser));
-  togglePanel('auth-panel'); // 关掉登录框，此时会自动触发 renderMainView
+  goHome(); // 登录成功直接回主页
   updateUserUI();
 }
 
@@ -521,7 +534,7 @@ function logout() {
   currentUser = null;
   localStorage.removeItem('lily_user');
   updateUserUI();
-  togglePanel('profile-panel'); 
+  goHome(); 
 }
 
 async function updateAvatar(input) {
@@ -533,7 +546,7 @@ async function updateAvatar(input) {
     });
     currentUser.avatar = b64;
     localStorage.setItem('lily_user', JSON.stringify(currentUser));
-    openProfile(); // 重新渲染主页
+    openProfile(); 
     alert('头像已更新');
   } catch (e) { alert('上传失败'); }
   input.value = '';
@@ -569,7 +582,6 @@ function openProfile() {
   
   document.getElementById('profile-name').innerText = currentUser.username;
   
-  // 渲染我的帖子
   let myPosts = Object.entries(postsData).map(([id, p]) => ({id, ...p}))
                 .filter(p => p.handle === currentUser.username)
                 .sort((a,b) => b.createdAt - a.createdAt);
@@ -618,7 +630,7 @@ function adminLogout() {
   document.getElementById('admin-console-view').style.display = 'none';
   document.getElementById('admin-badge').innerText = '';
   document.getElementById('image-upload-row').style.display = 'none';
-  togglePanel('admin-panel');
+  goHome();
 }
 
 /* ---------- 网络请求 ---------- */
@@ -627,7 +639,7 @@ async function loadData() {
     const res = await fetch(`${DB_URL}/posts.json?t=${Date.now()}`);
     postsData = await res.json() || {};
     renderMainView();
-    if (activePanelId === 'profile-panel') openProfile(); // 如果当前在主页，刷新主页
+    if (activePanelId === 'profile-panel') openProfile(); 
   } catch (e) { console.warn(e); }
 }
 
@@ -669,9 +681,8 @@ async function submitPost() {
     });
     document.getElementById('post-message').value = '';
     document.getElementById('post-image').value = '';
-    togglePanel('post-form-wrapper'); // 关掉面板
     currentPage = 1;
-    await loadData();
+    goHome(); // 发送完直接回主页看新帖
   } catch (e) { alert('发送失败'); }
 }
 
@@ -683,8 +694,9 @@ async function toggleLike(id, event) {
   if (index > -1) likes.splice(index, 1); else likes.push(clientId);
   post.likes = likes;
   
-  if (viewingPostId) openDetail(id); // 如果详情页开着，刷新详情页
-  else renderMainView(); // 刷新列表
+  if (viewingPostId) openDetail(id); 
+  else if (activePanelId === 'profile-panel') openProfile();
+  else renderMainView(); 
 
   await fetch(`${DB_URL}/posts/${id}.json`, { method: 'PATCH', body: JSON.stringify({ likes }) });
 }
@@ -717,14 +729,17 @@ async function deletePost(id, event) {
   if(event) event.stopPropagation();
   const post = postsData[id]; if (!post) return;
   
-  // 权限校验：管理员或作者本人
   const canDelete = isAdmin || (currentUser && post.handle === currentUser.username);
   if (!canDelete) return;
 
   if (!confirm('确定摧毁此信号吗？')) return;
   try {
     await fetch(`${DB_URL}/posts/${id}.json`, { method: 'DELETE' });
-    closeDetail();
+    viewingPostId = null;
+    document.getElementById('post-detail-view').style.display = 'none';
+    document.getElementById('list-view').classList.remove('hidden');
+    document.getElementById('search-container').classList.remove('hidden');
+    
     if (activePanelId === 'profile-panel') openProfile();
     loadData();
   } catch(e) { alert("删除失败"); }
@@ -785,7 +800,7 @@ function openDetail(id) {
 function closeDetail() {
   viewingPostId = null;
   document.getElementById('post-detail-view').style.display = 'none';
-  renderMainView(); // 恢复列表视图
+  renderMainView();
 }
 
 /* ---------- 主列表渲染 ---------- */
@@ -878,7 +893,6 @@ function renderList() {
 
     const likes = post.likes || [];
     const isLiked = likes.includes(clientId);
-    // 列表页直接显示删除按钮（管理员或作者）
     html += `<div class="post-actions">
         <span class="like-btn ${isLiked ? 'liked':''}" onclick="toggleLike('${post.id}', event)">
             <span>${isLiked ? '❤' : '♡'}</span> <span>${likes.length}</span>
