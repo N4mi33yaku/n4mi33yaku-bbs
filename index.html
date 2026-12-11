@@ -27,17 +27,17 @@
     
     .nav { margin-bottom:20px; font-size:12px; color:#ccc; display:flex; justify-content:space-between; align-items:center; text-shadow:0 1px 4px rgba(0,0,0,.9); position:relative; }
     .nav-left { display:flex; gap:10px; align-items:center; }
-    .nav-right { position:relative; }
+    .nav-right { display:flex; gap:8px; align-items:center; }
     
     a { color:#fff; text-decoration:underline; cursor:pointer; }
     a:hover { color:#fff; text-decoration:none; }
 
-    /* 🟢 纯文字设置按钮（圆角） */
+    /* 顶部按钮胶囊化 */
     .nav-btn {
         background:rgba(0,0,0,.55); color:#ccc; border:1px solid rgba(255,255,255,.25);
         padding:4px 12px; cursor:pointer; font-family:inherit; font-size:12px;
         transition:.2s; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
-        border-radius: 20px;
+        border-radius: 20px; white-space: nowrap;
     }
     .nav-btn:hover { background:rgba(255,255,255,.15); color:#fff; border-color:rgba(255,255,255,.5); }
     
@@ -54,16 +54,16 @@
     #gear-menu div:hover { background:rgba(255,255,255,.15); color:#fff; }
     #gear-menu div:last-child { border-bottom:none; }
 
-    /* 🟢 全局输入框圆角化 */
+    /* 圆润输入框 */
     select, input[type=text], input[type=password], textarea, input[type=file] {
         background:rgba(0,0,0,.7); color:#fff; border:1px solid rgba(255,255,255,.2);
         padding:10px 14px; font-family:inherit; font-size:13px; outline:none; box-sizing:border-box; width:100%;
         margin-bottom:12px; border-radius: 20px;
     }
-    textarea { border-radius: 16px; } /* 多行文本稍微偏方一点点 */
+    textarea { border-radius: 16px; }
     input:focus, textarea:focus, select:focus { border-color:rgba(255,255,255,.5); }
     
-    /* 🟢 全局按钮圆角化 */
+    /* 圆润按钮 */
     button {
         background:rgba(0,0,0,.6); color:#fff; border:1px solid rgba(255,255,255,.5);
         padding:8px 18px; font-family:inherit; cursor:pointer; font-weight:bold; margin:5px 5px 0 0; font-size:13px; transition:.2s;
@@ -71,40 +71,51 @@
     }
     button:hover { background:#fff; color:#000; border-color:#fff; }
 
-    /* 🟢 搜索框彻底去字+胶囊形 */
-    .search-box { display:flex; gap:10px; margin-bottom:20px; }
+    /* 搜索框彻底极简 */
+    .search-box { display:flex; margin-bottom:20px; }
     .search-box input { margin-bottom:0; border-radius: 20px; }
-    .search-box button { margin-top:0; padding:0 15px; border-radius: 20px; }
 
-    /* 🟢 面板圆角化 */
+    /* 圆润面板 */
     .panel {
         display:none; background:rgba(0,0,0,.7); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
         border:1px solid rgba(255,255,255,.15); padding:20px; margin-bottom:20px; border-radius:12px;
     }
     .panel h3 { margin:0 0 15px; color:#fff; font-family:"Shippori Mincho B1","Songti SC",serif; font-size:16px; border-bottom:1px dashed rgba(255,255,255,.2); padding-bottom:8px; }
     
-    /* 🟢 帖子卡片圆角化 */
+    /* 圆润帖子卡片 */
     .post {
         background:rgba(0,0,0,.55); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
         border:1px solid rgba(255,255,255,.08); border-radius:12px;
         padding:14px 16px; margin-bottom:16px; box-shadow:0 2px 12px rgba(0,0,0,.4);
+        cursor: pointer; transition: .2s;
     }
+    .post:hover { background:rgba(20,20,20,.65); }
     .post-header { display:flex; align-items:center; gap:8px; font-size:11px; color:#aaa; margin-bottom:8px; }
     
     .post-avatar { width:22px; height:22px; border-radius:50%; object-fit:cover; border:1px solid rgba(255,255,255,.3); }
     .post-avatar-text { width:20px; height:20px; border-radius:50%; border:1px solid rgba(255,255,255,.4); display:flex; align-items:center; justify-content:center; font-size:10px; color:#fff; background:rgba(0,0,0,.5); }
     
     .post-title { font-family:"Shippori Mincho B1","Noto Serif JP","Songti SC",serif; font-weight:700; color:#fff; margin-bottom:10px; font-size:15px; word-break:break-word; }
-    .post-content { white-space:pre-wrap; margin-bottom:10px; line-height:1.6; word-break:break-word; color:#e8e8e8; }
+    
+    /* 长贴折叠 + 渐隐效果 */
+    .post-content-wrap { position: relative; max-height: 220px; overflow: hidden; margin-bottom:10px; }
+    .post-content { white-space:pre-wrap; line-height:1.6; word-break:break-word; color:#e8e8e8; }
+    .post-fade { position: absolute; bottom: 0; left: 0; right: 0; height: 60px; background: linear-gradient(to bottom, transparent, rgba(15,15,15,0.9)); pointer-events: none; }
+    .read-more { display:block; font-size:11px; color:#888; text-align:right; margin-top:-5px; margin-bottom:10px; }
+    
     .post-image { max-width:100%; border:1px solid rgba(255,255,255,.2); margin:10px 0; border-radius:8px; }
     
-    /* 🟢 回复框圆角化 */
     .reply { margin:8px 0 0 0; padding:8px 12px; background:rgba(255,255,255,.05); border-left:2px solid rgba(255,255,255,.25); border-radius:0 8px 8px 0; }
     .post-actions { display:flex; gap:15px; font-size:12px; margin-top:12px; align-items:center; flex-wrap:wrap; }
     .like-btn { color:#999; cursor:pointer; user-select:none; transition:.2s; display:flex; align-items:center; gap:3px; }
     .like-btn.liked { color:#fff; font-weight:bold; }
     .del-btn { color:#ff9999 !important; font-weight:bold; }
     
+    /* 详情页专用 */
+    #post-detail-view { display: none; }
+    .back-btn { margin-bottom: 20px; cursor: pointer; color: #aaa; font-size: 13px; }
+    .back-btn:hover { color: #fff; }
+
     .pagination { display:flex; justify-content:center; align-items:center; gap:15px; margin-top:20px; font-size:12px; color:#aaa; }
     .pagination button { padding:4px 12px; margin:0; font-size:12px; }
     .system-notice { font-size:11px; color:#777; margin-bottom:10px; display:block; }
@@ -112,6 +123,10 @@
     @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
     
     .profile-avatar-text { width:60px; height:60px; border-radius:50%; border:1px solid #555; display:flex; align-items:center; justify-content:center; font-size:24px; color:#fff; background:rgba(0,0,0,.5); font-family:'Shippori Mincho B1',serif; }
+    #profile-avatar-container { cursor: pointer; position: relative; transition: opacity .2s; }
+    #profile-avatar-container:hover { opacity: 0.7; }
+    #profile-avatar-container::after { content: '点击更换'; position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 10px; color: #888; white-space: nowrap; opacity: 0; transition: .2s; }
+    #profile-avatar-container:hover::after { opacity: 1; }
 </style>
 </head>
 <body>
@@ -126,13 +141,14 @@
             <div id="user-status">信号: 访客</div>
         </div>
         <div class="nav-right">
-            <!-- 文字设置按钮 -->
-            <button class="nav-btn" onclick="toggleGear()" id="settings-btn" data-i18n="menu_settings">设置</button>
+            <!-- 留言单独拿出来 -->
+            <button class="nav-btn" onclick="togglePanel('post-form-wrapper')" data-i18n="btn_msg">留言</button>
+            <button class="nav-btn" onclick="toggleGear()" id="settings-btn" data-i18n="menu_settings">设定</button>
+            
             <div id="gear-menu">
-                <div onclick="togglePostForm()" data-i18n="menu_msg">留言</div>
-                <div id="gear-auth-btn" onclick="toggleAuthPanel()" data-i18n="menu_auth">登录 / 注册</div>
-                <div id="gear-profile-btn" onclick="toggleProfilePanel()" style="display:none;" data-i18n="menu_profile">我的主页</div>
-                <div id="gear-admin-btn" onclick="toggleAdmin()" data-i18n="menu_admin">以太管理者</div>
+                <div id="gear-auth-btn" onclick="togglePanel('auth-panel')" data-i18n="menu_auth">登录 / 注册</div>
+                <div id="gear-profile-btn" onclick="togglePanel('profile-panel')" style="display:none;" data-i18n="menu_profile">我的主页</div>
+                <div id="gear-admin-btn" onclick="togglePanel('admin-panel')" data-i18n="menu_admin">以太管理者</div>
                 <div onclick="cycleLang()" id="lang-btn">Language</div>
             </div>
         </div>
@@ -142,47 +158,69 @@
         <strong data-i18n="notice_title">[ 站长公告 ]</strong> <span id="announcement-text"></span>
     </div>
 
-    <!-- 彻底去掉 placeholder 的搜索框 -->
-    <div class="search-box">
-        <input type="text" id="search-input" value="" oninput="handleSearch()">
-        <button onclick="clearSearch()">X</button>
+    <!-- 搜索框 (无X按钮) -->
+    <div class="search-box" id="search-container">
+        <input type="text" id="search-input" placeholder="搜索..." data-i18n-ph="search_ph" oninput="handleSearch()">
     </div>
 
+    <!-- 独立详情页 (默认隐藏) -->
+    <div id="post-detail-view">
+        <div class="back-btn" onclick="closeDetail()" data-i18n="btn_back">[ < 返回列表 ]</div>
+        <div id="detail-content-container"></div>
+    </div>
+
+    <!-- 列表页容器 -->
+    <div id="list-view">
+        <div id="posts-container">正在连接以太...</div>
+        
+        <div class="pagination" id="pagination-controls" style="display:none;">
+            <button onclick="changePage(-1)" id="prev-btn" data-i18n="page_prev">上一页</button>
+            <span id="page-indicator">1 / 1</span>
+            <button onclick="changePage(1)" id="next-btn" data-i18n="page_next">下一页</button>
+        </div>
+    </div>
+
+    <!-- 隐藏的修改头像 Input -->
+    <input type="file" id="update-avatar-input" accept="image/*" style="display:none;" onchange="updateAvatar(this)">
+
+    <!-- 账号面板 -->
     <div id="auth-panel" class="panel">
         <h3 id="auth-title" data-i18n="auth_title_login">登录以太</h3>
         <input type="text" id="auth-user" placeholder="唯一的以太坐标 (账号名)" data-i18n-ph="auth_user_ph" maxlength="20">
         <input type="password" id="auth-pass" placeholder="密码 (请勿使用真实密码!)" data-i18n-ph="auth_pass_ph" maxlength="20">
-        
         <div id="register-avatar-row" style="display:none; margin-bottom:12px;">
             <label style="font-size:12px; color:#aaa; display:block; margin-bottom:5px;" data-i18n="auth_avatar">上传头像 (可选):</label>
             <input type="file" id="auth-avatar" accept="image/*" style="border:none; padding:0;">
         </div>
         <button onclick="submitAuth()" id="auth-submit-btn" data-i18n="btn_login">登录</button>
-        <button onclick="toggleAuthPanel()" data-i18n="btn_close">关闭</button>
+        <button onclick="togglePanel('auth-panel')" data-i18n="btn_close">关闭</button>
         <div style="margin-top:10px; font-size:12px; cursor:pointer; text-decoration:underline;" onclick="switchAuthMode()">
             <span id="auth-switch-text" data-i18n="switch_to_reg">没有账号？去注册</span>
         </div>
     </div>
 
+    <!-- 个人主页面板 -->
     <div id="profile-panel" class="panel">
         <h3 data-i18n="profile_title">[ 我的以太坐标 ]</h3>
-        <div style="display:flex; align-items:center; gap:15px; margin-bottom:20px;">
-            <div id="profile-avatar-container"></div>
+        <div style="display:flex; align-items:center; gap:20px; margin-bottom:20px;">
+            <!-- 点击此容器触发换头像 -->
+            <div id="profile-avatar-container" onclick="document.getElementById('update-avatar-input').click()"></div>
             <div>
                 <div id="profile-name" style="font-size:18px; font-weight:bold; color:#fff; font-family:'Shippori Mincho B1',serif;"></div>
                 <div id="profile-count" style="font-size:12px; color:#888; margin-top:5px;"></div>
             </div>
         </div>
         <button onclick="logout()" style="border-color:#ff9999; color:#ff9999;" data-i18n="btn_logout">退出登录</button>
-        <button onclick="toggleProfilePanel()" data-i18n="btn_close">关闭主页</button>
+        <button onclick="togglePanel('profile-panel')" data-i18n="btn_close">关闭主页</button>
     </div>
 
+    <!-- 管理员面板 -->
     <div id="admin-panel" class="panel">
         <h3 data-i18n="admin_title">[ 以太管理者 ]</h3>
         <div id="admin-login-view">
             <input type="password" id="admin-password" placeholder="管理员密码" data-i18n-ph="admin_pwd_ph">
             <button onclick="adminLogin()" data-i18n="btn_verify">验证身份</button>
-            <button onclick="toggleAdmin()" data-i18n="btn_close">关闭</button>
+            <button onclick="togglePanel('admin-panel')" data-i18n="btn_close">关闭</button>
             <div id="admin-login-msg" style="color:#ff9999; font-size:12px; margin-top:8px;"></div>
         </div>
         <div id="admin-console-view" style="display:none;">
@@ -201,28 +239,20 @@
         </div>
     </div>
 
+    <!-- 发帖面板 -->
     <div id="post-form-wrapper" class="panel">
         <h3 data-i18n="form_title">[ 向以太发送信号 ]</h3>
         <input type="text" id="post-title" placeholder="TITLE (标题)" data-i18n-ph="form_title_ph" maxlength="50">
         <textarea id="post-message" rows="4" placeholder="MESSAGE (正文)" data-i18n-ph="form_msg_ph" maxlength="2000"></textarea>
-        
         <div id="image-upload-row" style="display:none; margin-bottom:12px;">
             <label style="font-size:12px; color:#aaa; display:block; margin-bottom:5px;" data-i18n="form_img_label">附带图片 (仅管理员):</label>
             <input type="file" id="post-image" accept="image/*" style="border:none; padding:0;">
         </div>
-        
         <div class="system-notice" data-i18n="form_notice">* SYSTEM NOTICE: 发布即表示你同意将本信号的所有权永久移交至本站。</div>
         <button onclick="submitPost()" data-i18n="btn_send">[ 发送至以太 ]</button>
-        <button onclick="togglePostForm()" data-i18n="btn_close">关闭</button>
+        <button onclick="togglePanel('post-form-wrapper')" data-i18n="btn_close">关闭</button>
     </div>
 
-    <div id="posts-container">正在连接以太...</div>
-    
-    <div class="pagination" id="pagination-controls" style="display:none;">
-        <button onclick="changePage(-1)" id="prev-btn" data-i18n="page_prev">上一页</button>
-        <span id="page-indicator">1 / 1</span>
-        <button onclick="changePage(1)" id="next-btn" data-i18n="page_next">下一页</button>
-    </div>
 </div>
 
 <script>
@@ -242,6 +272,7 @@ let currentPage = 1;
 const pageSize = 5;
 let currentSearchTerm = '';
 let viewingProfile = false;
+let viewingPostId = null; // 详情页状态
 
 let clientId = localStorage.getItem('lily_client_id');
 if (!clientId) {
@@ -254,8 +285,8 @@ let currentLang = localStorage.getItem('lily_lang') || 'zh-CN';
 const i18n = {
     'zh-CN': {
         nav_update: "更新", nav_guest: "信号: 访客", nav_user: "坐标: ",
-        menu_settings: "设置", menu_msg: "留言", menu_auth: "登录 / 注册", menu_profile: "我的主页", menu_admin: "以太管理者",
-        notice_title: "[ 站长公告 ]", 
+        btn_msg: "留言", menu_settings: "设定", menu_auth: "登录 / 注册", menu_profile: "我的主页", menu_admin: "以太管理者",
+        notice_title: "[ 站长公告 ]", search_ph: "搜索以太记忆...",
         auth_title_login: "登录以太", auth_title_reg: "创建以太坐标",
         auth_user_ph: "唯一的以太坐标 (账号名)", auth_pass_ph: "密码 (请勿使用真实密码!)",
         auth_avatar: "上传头像 (可选):", btn_login: "登录", btn_reg: "注册并登录", btn_close: "关闭",
@@ -267,13 +298,14 @@ const i18n = {
         btn_wipe: "⚠ 摧毁所有帖子", btn_admin_logout: "退出管理员",
         form_title: "[ 向以太发送信号 ]", form_title_ph: "TITLE (标题)", form_msg_ph: "MESSAGE (正文)",
         form_img_label: "附带图片 (仅管理员):", form_notice: "* SYSTEM NOTICE: 发布即表示你同意将本信号的所有权永久移交至本站。",
-        btn_send: "[ 发送至以太 ]", page_prev: "上一页", page_next: "下一页",
-        loading: "正在连接以太...", no_signal: "[ 这里没有任何信号 ]", reply_btn: "回复", del_btn: "✕ 摧毁", del_reply: "×删除回复"
+        btn_send: "[ 发送至以太 ]", page_prev: "上一页", page_next: "下一页", btn_back: "[ < 返回列表 ]",
+        loading: "正在连接以太...", no_signal: "[ 这里没有任何信号 ]", reply_btn: "回复", del_btn: "✕ 摧毁", del_reply: "×删除回复",
+        read_more: "[ 展开阅读全文 ]"
     },
     'zh-TW': {
         nav_update: "更新", nav_guest: "信號: 訪客", nav_user: "座標: ",
-        menu_settings: "設定", menu_msg: "留言", menu_auth: "登入 / 註冊", menu_profile: "我的主頁", menu_admin: "以太管理者",
-        notice_title: "[ 站長公告 ]", 
+        btn_msg: "留言", menu_settings: "設定", menu_auth: "登入 / 註冊", menu_profile: "我的主頁", menu_admin: "以太管理者",
+        notice_title: "[ 站長公告 ]", search_ph: "搜尋以太記憶...",
         auth_title_login: "登入以太", auth_title_reg: "創建以太座標",
         auth_user_ph: "唯一的以太座標 (帳號名)", auth_pass_ph: "密碼 (請勿使用真實密碼!)",
         auth_avatar: "上傳頭像 (可選):", btn_login: "登入", btn_reg: "註冊並登入", btn_close: "關閉",
@@ -285,13 +317,14 @@ const i18n = {
         btn_wipe: "⚠ 摧毀所有帖子", btn_admin_logout: "退出管理員",
         form_title: "[ 向以太發送信號 ]", form_title_ph: "TITLE (標題)", form_msg_ph: "MESSAGE (正文)",
         form_img_label: "附帶圖片 (僅管理員):", form_notice: "* SYSTEM NOTICE: 發布即表示你同意將本信號的所有權永久移交至本站。",
-        btn_send: "[ 發送至以太 ]", page_prev: "上一頁", page_next: "下一頁",
-        loading: "正在連接以太...", no_signal: "[ 這裡沒有任何信號 ]", reply_btn: "回覆", del_btn: "✕ 摧毀", del_reply: "×刪除回覆"
+        btn_send: "[ 發送至以太 ]", page_prev: "上一頁", page_next: "下一頁", btn_back: "[ < 返回列表 ]",
+        loading: "正在連接以太...", no_signal: "[ 這裡沒有任何信號 ]", reply_btn: "回覆", del_btn: "✕ 摧毀", del_reply: "×刪除回覆",
+        read_more: "[ 展開閱讀全文 ]"
     },
     'ja': {
         nav_update: "更新", nav_guest: "信号: ゲスト", nav_user: "座標: ",
-        menu_settings: "設定", menu_msg: "メッセージ", menu_auth: "ログイン / 登録", menu_profile: "マイページ", menu_admin: "管理者",
-        notice_title: "[ 管理者からのお知らせ ]", 
+        btn_msg: "メッセージ", menu_settings: "設定", menu_auth: "ログイン / 登録", menu_profile: "マイページ", menu_admin: "管理者",
+        notice_title: "[ 管理者からのお知らせ ]", search_ph: "エーテルの記憶を検索...",
         auth_title_login: "ログイン", auth_title_reg: "アカウント作成",
         auth_user_ph: "ユニークなID (アカウント名)", auth_pass_ph: "パスワード (本物は使わないで!)",
         auth_avatar: "アイコン (任意):", btn_login: "ログイン", btn_reg: "登録してログイン", btn_close: "閉じる",
@@ -303,15 +336,16 @@ const i18n = {
         btn_wipe: "⚠ 全データ削除", btn_admin_logout: "管理者ログアウト",
         form_title: "[ エーテルへ送信 ]", form_title_ph: "TITLE (タイトル)", form_msg_ph: "MESSAGE (本文)",
         form_img_label: "画像 (管理者のみ):", form_notice: "* SYSTEM NOTICE: 送信すると、この信号の所有権は永久にサイトに譲渡されます。",
-        btn_send: "[ エーテルへ送信 ]", page_prev: "前へ", page_next: "次へ",
-        loading: "接続中...", no_signal: "[ 信号がありません ]", reply_btn: "返信", del_btn: "✕ 削除", del_reply: "×返信削除"
+        btn_send: "[ エーテルへ送信 ]", page_prev: "前へ", page_next: "次へ", btn_back: "[ < 戻る ]",
+        loading: "接続中...", no_signal: "[ 信号がありません ]", reply_btn: "返信", del_btn: "✕ 削除", del_reply: "×返信削除",
+        read_more: "[ 全文を読む ]"
     },
     'en': {
         nav_update: "Reload", nav_guest: "Signal: Guest", nav_user: "Coord: ",
-        menu_settings: "Settings", menu_msg: "Message", menu_auth: "Login / Register", menu_profile: "My Profile", menu_admin: "Admin",
-        notice_title: "[ Notice ]", 
-        auth_title_login: "Login to Ether", auth_title_reg: "Create Ether Coord",
-        auth_user_ph: "Unique Coord (Username)", auth_pass_ph: "Password (Do not use real ones!)",
+        btn_msg: "Message", menu_settings: "Settings", menu_auth: "Login / Register", menu_profile: "My Profile", menu_admin: "Admin",
+        notice_title: "[ Notice ]", search_ph: "Search ether memories...",
+        auth_title_login: "Login to Ether", auth_title_reg: "Create Coord",
+        auth_user_ph: "Unique Coord (Username)", auth_pass_ph: "Password (No real ones!)",
         auth_avatar: "Avatar (Optional):", btn_login: "Login", btn_reg: "Register & Login", btn_close: "Close",
         switch_to_reg: "No account? Register", switch_to_login: "Have an account? Login",
         profile_title: "[ My Ether Coord ]", btn_logout: "Logout", profile_count_1: "Total Signals: ", profile_count_2: "",
@@ -320,9 +354,10 @@ const i18n = {
         admin_bg_label: "Background:", btn_apply: "Apply", btn_clear: "Clear",
         btn_wipe: "⚠ Wipe All Data", btn_admin_logout: "Exit Admin",
         form_title: "[ Send to Ether ]", form_title_ph: "TITLE", form_msg_ph: "MESSAGE",
-        form_img_label: "Image (Admin only):", form_notice: "* SYSTEM NOTICE: By publishing, you agree to transfer all ownership of this signal to this site.",
-        btn_send: "[ Send ]", page_prev: "Prev", page_next: "Next",
-        loading: "Connecting...", no_signal: "[ No Signal ]", reply_btn: "Reply", del_btn: "✕ Delete", del_reply: "×Del Reply"
+        form_img_label: "Image (Admin only):", form_notice: "* SYSTEM NOTICE: By publishing, you agree to transfer all ownership to this site.",
+        btn_send: "[ Send ]", page_prev: "Prev", page_next: "Next", btn_back: "[ < Back ]",
+        loading: "Connecting...", no_signal: "[ No Signal ]", reply_btn: "Reply", del_btn: "✕ Delete", del_reply: "×Del Reply",
+        read_more: "[ Read More ]"
     }
 };
 
@@ -388,7 +423,7 @@ function containsBadWord(text) {
   return BAD_WORDS.some(w => text.toLowerCase().includes(w.toLowerCase()));
 }
 
-/* ---------- 界面交互 ---------- */
+/* ---------- 手风琴互斥面板核心逻辑 ---------- */
 function toggleGear() {
   const menu = document.getElementById('gear-menu');
   menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
@@ -398,29 +433,38 @@ document.addEventListener('click', e => {
   if (!e.target.closest('.nav-right')) menu.style.display = 'none';
 });
 
-function togglePanel(id) {
-  const p = document.getElementById(id);
+function togglePanel(targetId) {
+  // 关闭其他所有面板
+  const allPanels = ['auth-panel', 'profile-panel', 'admin-panel', 'post-form-wrapper'];
+  allPanels.forEach(id => {
+    if (id !== targetId) document.getElementById(id).style.display = 'none';
+  });
+  
+  // 切换当前面板
+  const p = document.getElementById(targetId);
   p.style.display = p.style.display === 'block' ? 'none' : 'block';
-  if (p.style.display === 'block') p.scrollIntoView({behavior:'smooth'});
+  
+  // 如果打开的是个人主页，刷新一下里面的数据
+  if (p.style.display === 'block') {
+    if (targetId === 'profile-panel') openProfile();
+    p.scrollIntoView({behavior:'smooth'});
+  } else {
+    if (targetId === 'profile-panel') { viewingProfile = false; render(); }
+  }
 }
-const toggleAuthPanel = () => togglePanel('auth-panel');
-const toggleProfilePanel = () => { if(viewingProfile) closeProfile(); else { openProfile(); } };
-const togglePostForm = () => togglePanel('post-form-wrapper');
-const toggleAdmin = () => togglePanel('admin-panel');
 
 /* ---------- 搜索与分页 ---------- */
 function handleSearch() {
   currentSearchTerm = document.getElementById('search-input').value.trim().toLowerCase();
   currentPage = 1;
   viewingProfile = false;
-  render();
-}
-
-function clearSearch() {
-  document.getElementById('search-input').value = '';
-  currentSearchTerm = '';
-  currentPage = 1;
-  viewingProfile = false;
+  viewingPostId = null;
+  
+  if (currentSearchTerm === '') {
+    // 文字清空，自动恢复全站
+    document.getElementById('search-container').style.display = 'flex';
+  }
+  
   render();
 }
 
@@ -430,7 +474,7 @@ function changePage(delta) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-/* ---------- 注册 / 登录 ---------- */
+/* ---------- 注册 / 登录 / 换头像 ---------- */
 function switchAuthMode() {
   isRegisterMode = !isRegisterMode;
   const dict = i18n[currentLang];
@@ -451,13 +495,11 @@ async function submitAuth() {
 
     if (isRegisterMode) {
       if (existing) return alert('该以太坐标已被占用');
-      
-      let avatar = ""; // 没上传就是空字符
+      let avatar = ""; 
       const fileInput = document.getElementById('auth-avatar');
       if (fileInput.files.length) {
         avatar = await compressImage(fileInput.files[0], 100, 0.6);
       }
-
       await fetch(`${DB_URL}/users/${encodeURIComponent(user)}.json`, {
         method: 'PUT',
         body: JSON.stringify({ password: pass, avatar })
@@ -469,15 +511,13 @@ async function submitAuth() {
       alert('登录成功');
       loginSuccess(user, existing.avatar);
     }
-  } catch (e) {
-    alert('网络错误: ' + e.message);
-  }
+  } catch (e) { alert('网络错误: ' + e.message); }
 }
 
 function loginSuccess(user, avatar) {
   currentUser = { username: user, avatar };
   localStorage.setItem('lily_user', JSON.stringify(currentUser));
-  toggleAuthPanel();
+  togglePanel('auth-panel'); // 关掉登录框
   updateUserUI();
   render();
 }
@@ -486,8 +526,32 @@ function logout() {
   currentUser = null;
   localStorage.removeItem('lily_user');
   updateUserUI();
-  closeProfile();
+  togglePanel('profile-panel'); // 关掉主页
   render();
+}
+
+// 🔥 点击头像更换头像
+async function updateAvatar(input) {
+  if (!input.files.length || !currentUser) return;
+  try {
+    const b64 = await compressImage(input.files[0], 100, 0.6);
+    // 更新数据库
+    await fetch(`${DB_URL}/users/${encodeURIComponent(currentUser.username)}.json`, {
+      method: 'PATCH',
+      body: JSON.stringify({ avatar: b64 })
+    });
+    // 更新本地状态
+    currentUser.avatar = b64;
+    localStorage.setItem('lily_user', JSON.stringify(currentUser));
+    
+    // 刷新界面
+    openProfile();
+    render();
+    alert('头像已更新');
+  } catch (e) {
+    alert('上传失败: ' + e.message);
+  }
+  input.value = ''; // 清空 input 方便下次选择
 }
 
 function updateUserUI() {
@@ -511,6 +575,7 @@ function updateUserUI() {
 function openProfile() {
   if (!currentUser) return;
   viewingProfile = true;
+  viewingPostId = null;
   currentSearchTerm = '';
   document.getElementById('search-input').value = '';
   currentPage = 1;
@@ -523,17 +588,6 @@ function openProfile() {
   }
   
   document.getElementById('profile-name').innerText = currentUser.username;
-  
-  document.getElementById('auth-panel').style.display = 'none';
-  document.getElementById('post-form-wrapper').style.display = 'none';
-  document.getElementById('admin-panel').style.display = 'none';
-  document.getElementById('profile-panel').style.display = 'block';
-  render();
-}
-
-function closeProfile() {
-  viewingProfile = false;
-  document.getElementById('profile-panel').style.display = 'none';
   render();
 }
 
@@ -562,20 +616,18 @@ function adminLogout() {
   document.getElementById('admin-console-view').style.display = 'none';
   document.getElementById('admin-badge').innerText = '';
   document.getElementById('image-upload-row').style.display = 'none';
-  toggleAdmin();
+  togglePanel('admin-panel');
 }
 
 /* ---------- 数据获取 ---------- */
 async function loadData() {
-  const container = document.getElementById('posts-container');
-  if(Object.keys(postsData).length === 0) container.innerHTML = i18n[currentLang].loading;
-  
   try {
     const res = await fetch(`${DB_URL}/posts.json?t=${Date.now()}`);
     postsData = await res.json() || {};
     render();
   } catch (e) {
-    if(Object.keys(postsData).length === 0) container.innerHTML = "<span style='color:#888;'>[ 信号中断：无法连接到以太 ]</span>";
+    if(Object.keys(postsData).length === 0) 
+        document.getElementById('posts-container').innerHTML = "<span style='color:#888;'>[ 信号中断 ]</span>";
   }
 }
 
@@ -604,7 +656,7 @@ function applyConfig() {
 
 /* ---------- 发帖 ---------- */
 async function submitPost() {
-  if (!currentUser) return alert('请先在设置中登录或注册');
+  if (!currentUser) return alert('请先在设定中登录或注册');
   
   const title = document.getElementById('post-title').value.trim() || '無題';
   const msg = document.getElementById('post-message').value;
@@ -634,7 +686,7 @@ async function submitPost() {
     });
     document.getElementById('post-message').value = '';
     document.getElementById('post-image').value = '';
-    togglePostForm();
+    togglePanel('post-form-wrapper'); // 关掉发帖框
     currentPage = 1;
     viewingProfile = false;
     document.getElementById('search-input').value = '';
@@ -644,7 +696,8 @@ async function submitPost() {
 }
 
 /* ---------- 点赞与回复 ---------- */
-async function toggleLike(id) {
+async function toggleLike(id, event) {
+  if(event) event.stopPropagation(); // 防止触发进入详情页
   const post = postsData[id];
   if (!post) return;
   let likes = post.likes || [];
@@ -656,7 +709,8 @@ async function toggleLike(id) {
   await fetch(`${DB_URL}/posts/${id}.json`, { method: 'PATCH', body: JSON.stringify({ likes }) });
 }
 
-async function addReply(id) {
+async function addReply(id, event) {
+  if(event) event.stopPropagation();
   if (!currentUser) return alert('请先登录');
   const text = prompt("回复内容:");
   if (!text) return;
@@ -671,7 +725,8 @@ async function addReply(id) {
   loadData();
 }
 
-async function deleteReply(postId, replyId) {
+async function deleteReply(postId, replyId, event) {
+  if(event) event.stopPropagation();
   if (!isAdmin) return;
   if (!confirm("确定删除这条回复吗？")) return;
   const post = postsData[postId];
@@ -681,11 +736,13 @@ async function deleteReply(postId, replyId) {
 }
 
 /* ---------- 删帖 ---------- */
-async function deletePost(id) {
+async function deletePost(id, event) {
+  if(event) event.stopPropagation();
   const post = postsData[id];
   if (!isAdmin && (!currentUser || post.handle !== currentUser.username)) return;
   if (!confirm('确定摧毁此信号吗？')) return;
   await fetch(`${DB_URL}/posts/${id}.json`, { method: 'DELETE' });
+  closeDetail();
   loadData();
 }
 
@@ -709,11 +766,72 @@ async function clearBackground() {
 async function wipeData() {
   if (!confirm('⚠ 确定清空全站数据？')) return;
   await fetch(`${DB_URL}/posts.json`, { method: 'DELETE' });
-  loadData();
+  closeDetail(); loadData();
 }
 
-/* ---------- 渲染逻辑 ---------- */
+/* ---------- 详情页逻辑 ---------- */
+function openDetail(id) {
+  viewingPostId = id;
+  document.getElementById('list-view').style.display = 'none';
+  document.getElementById('search-container').style.display = 'none';
+  document.getElementById('post-detail-view').style.display = 'block';
+  
+  const post = postsData[id];
+  const dict = i18n[currentLang];
+  
+  if (!post) return;
+  
+  const avatarHTML = post.avatar 
+        ? `<img src="${post.avatar}" class="post-avatar">` 
+        : `<div class="post-avatar-text">${(post.handle || 'A').charAt(0).toUpperCase()}</div>`;
+
+  let html = `<div class="post" style="cursor:default; padding:20px;">
+      <div class="post-header" style="margin-bottom:15px;">
+          ${avatarHTML}
+          <span>HANDLE: ${post.handle}</span>
+          <span>/ DATE: ${fmt(post.createdAt)}</span>
+      </div>
+      <div class="post-title" style="font-size:18px; margin-bottom:15px;">${escapeHTML(post.title)}</div>
+      <div class="post-content" style="font-size:14px;">${escapeHTML(post.content)}</div>`;
+      
+  if (post.image) html += `<img src="${post.image}" class="post-image">`;
+  
+  // 详情页里的回复
+  if (post.replies && post.replies.length) {
+      post.replies.sort((a,b)=>a.createdAt-b.createdAt).forEach(r => {
+        html += `<div class="reply">
+            <div class="post-header" style="margin-bottom:4px;">> HANDLE: ${r.handle} / DATE: ${fmt(r.createdAt)}</div>
+            <div class="post-content">> ${escapeHTML(r.content)}</div>
+            ${isAdmin ? `<a onclick="deleteReply('${post.id}', '${r.id}', event)" style="font-size:11px; color:#ff9999;">${dict.del_reply}</a>` : ''}
+        </div>`;
+      });
+  }
+
+  const likes = post.likes || [];
+  const isLiked = likes.includes(clientId);
+  html += `<div class="post-actions" style="margin-top:20px; border-top:1px dashed #444; padding-top:15px;">
+      <span class="like-btn ${isLiked ? 'liked':''}" onclick="toggleLike('${post.id}', event)">
+          <span>${isLiked ? '❤' : '♡'}</span> <span>${likes.length}</span>
+      </span>
+      <a onclick="addReply('${post.id}', event)">${dict.reply_btn}</a>
+      ${(isAdmin || (currentUser && post.handle === currentUser.username)) ? 
+          `<a class="del-btn" onclick="deletePost('${post.id}', event)">${dict.del_btn}</a>` : ''}
+  </div></div>`;
+
+  document.getElementById('detail-content-container').innerHTML = html;
+}
+
+function closeDetail() {
+  viewingPostId = null;
+  document.getElementById('post-detail-view').style.display = 'none';
+  document.getElementById('list-view').style.display = 'block';
+  document.getElementById('search-container').style.display = 'flex';
+}
+
+/* ---------- 渲染列表 ---------- */
 function render() {
+  if (viewingPostId) return; // 如果正在看详情，就不渲染列表了
+
   const container = document.getElementById('posts-container');
   const pagination = document.getElementById('pagination-controls');
   const dict = i18n[currentLang];
@@ -731,8 +849,6 @@ function render() {
     );
   }
   
-  filteredPosts = allPosts;
-
   const totalPages = Math.max(1, Math.ceil(allPosts.length / pageSize));
   if (currentPage > totalPages) currentPage = totalPages;
   
@@ -757,6 +873,8 @@ function render() {
   pagePosts.forEach((post, index) => {
     const el = document.createElement('div');
     el.className = 'post';
+    // 点击卡片进入详情页
+    el.onclick = () => openDetail(post.id);
 
     const avatarHTML = post.avatar 
         ? `<img src="${post.avatar}" class="post-avatar">` 
@@ -770,29 +888,39 @@ function render() {
     </div>`;
     
     html += `<div class="post-title">${escapeHTML(post.title)}</div>`;
-    if(post.content) html += `<div class="post-content">${escapeHTML(post.content)}</div>`;
+    
+    // 长贴渐隐
+    const isLong = post.content && post.content.length > 150;
+    html += `<div class="post-content-wrap">
+        <div class="post-content">${escapeHTML(post.content)}</div>
+        ${isLong ? `<div class="post-fade"></div>` : ''}
+    </div>`;
+    if (isLong) html += `<div class="read-more">${dict.read_more}</div>`;
     
     if (post.image) html += `<img src="${post.image}" class="post-image">`;
     
+    // 列表页最多只显示3条回复，多了去详情页看
     if (post.replies && post.replies.length) {
-      post.replies.sort((a,b)=>a.createdAt-b.createdAt).forEach(r => {
+      let repliesToShow = post.replies.slice(-3); // 显示最新的3条
+      repliesToShow.forEach(r => {
         html += `<div class="reply">
-            <div class="post-header" style="margin-bottom:4px;">> HANDLE: ${r.handle} / DATE: ${fmt(r.createdAt)}</div>
+            <div class="post-header" style="margin-bottom:4px;">> HANDLE: ${r.handle}</div>
             <div class="post-content">> ${escapeHTML(r.content)}</div>
-            ${isAdmin ? `<a onclick="deleteReply('${post.id}', '${r.id}')" style="font-size:11px; color:#ff9999;">${dict.del_reply}</a>` : ''}
         </div>`;
       });
+      if (post.replies.length > 3) {
+        html += `<div style="font-size:11px; color:#777; text-align:right; margin-top:5px;">... ${post.replies.length - 3} 条回复，点击查看</div>`;
+      }
     }
 
     const likes = post.likes || [];
     const isLiked = likes.includes(clientId);
+    // 使用 event 阻止冒泡，防止点爱心时跳进详情页
     html += `<div class="post-actions">
-        <span class="like-btn ${isLiked ? 'liked':''}" onclick="toggleLike('${post.id}')">
+        <span class="like-btn ${isLiked ? 'liked':''}" onclick="toggleLike('${post.id}', event)">
             <span>${isLiked ? '❤' : '♡'}</span> <span>${likes.length}</span>
         </span>
-        <a onclick="addReply('${post.id}')">${dict.reply_btn}</a>
-        ${(isAdmin || (currentUser && post.handle === currentUser.username)) ? 
-            `<a class="del-btn" onclick="deletePost('${post.id}')">${dict.del_btn}</a>` : ''}
+        <a onclick="addReply('${post.id}', event)">${dict.reply_btn}</a>
     </div>`;
 
     el.innerHTML = html;
@@ -821,7 +949,7 @@ window.onload = () => {
   loadConfig();
   loadData();
   
-  setInterval(() => { if(!currentSearchTerm && !viewingProfile) loadData(); }, 30000);
+  setInterval(() => { if(!currentSearchTerm && !viewingProfile && !viewingPostId) loadData(); }, 30000);
 };
 </script>
 </body>
