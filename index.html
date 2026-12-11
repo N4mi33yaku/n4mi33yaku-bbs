@@ -32,7 +32,6 @@
     a { color:#fff; text-decoration:underline; cursor:pointer; }
     a:hover { color:#fff; text-decoration:none; }
 
-    /* 顶部按钮胶囊化 */
     .nav-btn {
         background:rgba(0,0,0,.55); color:#ccc; border:1px solid rgba(255,255,255,.25);
         padding:4px 12px; cursor:pointer; font-family:inherit; font-size:12px;
@@ -54,7 +53,6 @@
     #gear-menu div:hover { background:rgba(255,255,255,.15); color:#fff; }
     #gear-menu div:last-child { border-bottom:none; }
 
-    /* 圆润输入框 */
     select, input[type=text], input[type=password], textarea, input[type=file] {
         background:rgba(0,0,0,.7); color:#fff; border:1px solid rgba(255,255,255,.2);
         padding:10px 14px; font-family:inherit; font-size:13px; outline:none; box-sizing:border-box; width:100%;
@@ -63,7 +61,6 @@
     textarea { border-radius: 16px; }
     input:focus, textarea:focus, select:focus { border-color:rgba(255,255,255,.5); }
     
-    /* 圆润按钮 */
     button {
         background:rgba(0,0,0,.6); color:#fff; border:1px solid rgba(255,255,255,.5);
         padding:8px 18px; font-family:inherit; cursor:pointer; font-weight:bold; margin:5px 5px 0 0; font-size:13px; transition:.2s;
@@ -71,18 +68,18 @@
     }
     button:hover { background:#fff; color:#000; border-color:#fff; }
 
-    /* 搜索框彻底极简 */
-    .search-box { display:flex; margin-bottom:20px; }
-    .search-box input { margin-bottom:0; border-radius: 20px; }
+    /* 搜索与列表区 */
+    #search-container { display:flex; margin-bottom:20px; }
+    #search-container input { margin-bottom:0; border-radius: 20px; }
 
-    /* 圆润面板 */
+    /* 沉浸面板 (手风琴互斥) */
     .panel {
         display:none; background:rgba(0,0,0,.7); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
         border:1px solid rgba(255,255,255,.15); padding:20px; margin-bottom:20px; border-radius:12px;
     }
     .panel h3 { margin:0 0 15px; color:#fff; font-family:"Shippori Mincho B1","Songti SC",serif; font-size:16px; border-bottom:1px dashed rgba(255,255,255,.2); padding-bottom:8px; }
     
-    /* 圆润帖子卡片 */
+    /* 帖子卡片 */
     .post {
         background:rgba(0,0,0,.55); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
         border:1px solid rgba(255,255,255,.08); border-radius:12px;
@@ -97,7 +94,7 @@
     
     .post-title { font-family:"Shippori Mincho B1","Noto Serif JP","Songti SC",serif; font-weight:700; color:#fff; margin-bottom:10px; font-size:15px; word-break:break-word; }
     
-    /* 长贴折叠 + 渐隐效果 */
+    /* 长贴渐隐折叠 */
     .post-content-wrap { position: relative; max-height: 220px; overflow: hidden; margin-bottom:10px; }
     .post-content { white-space:pre-wrap; line-height:1.6; word-break:break-word; color:#e8e8e8; }
     .post-fade { position: absolute; bottom: 0; left: 0; right: 0; height: 60px; background: linear-gradient(to bottom, transparent, rgba(15,15,15,0.9)); pointer-events: none; }
@@ -109,24 +106,27 @@
     .post-actions { display:flex; gap:15px; font-size:12px; margin-top:12px; align-items:center; flex-wrap:wrap; }
     .like-btn { color:#999; cursor:pointer; user-select:none; transition:.2s; display:flex; align-items:center; gap:3px; }
     .like-btn.liked { color:#fff; font-weight:bold; }
-    .del-btn { color:#ff9999 !important; font-weight:bold; }
-    
+    .del-btn { color:#ff9999 !important; font-weight:bold; text-decoration:none; }
+
     /* 详情页专用 */
     #post-detail-view { display: none; }
-    .back-btn { margin-bottom: 20px; cursor: pointer; color: #aaa; font-size: 13px; }
-    .back-btn:hover { color: #fff; }
+    .back-btn { margin-bottom: 20px; cursor: pointer; color: #aaa; font-size: 13px; display:inline-block; padding: 5px 15px; border: 1px solid #444; border-radius: 20px; }
+    .back-btn:hover { color: #fff; border-color: #fff; }
 
     .pagination { display:flex; justify-content:center; align-items:center; gap:15px; margin-top:20px; font-size:12px; color:#aaa; }
     .pagination button { padding:4px 12px; margin:0; font-size:12px; }
     .system-notice { font-size:11px; color:#777; margin-bottom:10px; display:block; }
     .admin-badge { color:#fff; font-size:12px; margin-left:8px; animation:blink 2s infinite; }
     @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
-    
+
+    /* 个人主页相关 */
     .profile-avatar-text { width:60px; height:60px; border-radius:50%; border:1px solid #555; display:flex; align-items:center; justify-content:center; font-size:24px; color:#fff; background:rgba(0,0,0,.5); font-family:'Shippori Mincho B1',serif; }
     #profile-avatar-container { cursor: pointer; position: relative; transition: opacity .2s; }
     #profile-avatar-container:hover { opacity: 0.7; }
     #profile-avatar-container::after { content: '点击更换'; position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 10px; color: #888; white-space: nowrap; opacity: 0; transition: .2s; }
     #profile-avatar-container:hover::after { opacity: 1; }
+
+    .hidden { display: none !important; }
 </style>
 </head>
 <body>
@@ -141,7 +141,6 @@
             <div id="user-status">信号: 访客</div>
         </div>
         <div class="nav-right">
-            <!-- 留言单独拿出来 -->
             <button class="nav-btn" onclick="togglePanel('post-form-wrapper')" data-i18n="btn_msg">留言</button>
             <button class="nav-btn" onclick="toggleGear()" id="settings-btn" data-i18n="menu_settings">设定</button>
             
@@ -154,36 +153,14 @@
         </div>
     </div>
 
-    <div id="announcement-board" class="panel" style="padding:10px 14px; margin-bottom:20px; border-color:rgba(255,255,255,.35); color:#fff;">
+    <!-- 公告 (不参与互斥隐藏) -->
+    <div id="announcement-board" class="panel" style="padding:10px 14px; margin-bottom:20px; border-color:rgba(255,255,255,.35); color:#fff; display:none;">
         <strong data-i18n="notice_title">[ 站长公告 ]</strong> <span id="announcement-text"></span>
     </div>
 
-    <!-- 搜索框 (无X按钮) -->
-    <div class="search-box" id="search-container">
-        <input type="text" id="search-input" placeholder="搜索..." data-i18n-ph="search_ph" oninput="handleSearch()">
-    </div>
-
-    <!-- 独立详情页 (默认隐藏) -->
-    <div id="post-detail-view">
-        <div class="back-btn" onclick="closeDetail()" data-i18n="btn_back">[ < 返回列表 ]</div>
-        <div id="detail-content-container"></div>
-    </div>
-
-    <!-- 列表页容器 -->
-    <div id="list-view">
-        <div id="posts-container">正在连接以太...</div>
-        
-        <div class="pagination" id="pagination-controls" style="display:none;">
-            <button onclick="changePage(-1)" id="prev-btn" data-i18n="page_prev">上一页</button>
-            <span id="page-indicator">1 / 1</span>
-            <button onclick="changePage(1)" id="next-btn" data-i18n="page_next">下一页</button>
-        </div>
-    </div>
-
-    <!-- 隐藏的修改头像 Input -->
-    <input type="file" id="update-avatar-input" accept="image/*" style="display:none;" onchange="updateAvatar(this)">
-
-    <!-- 账号面板 -->
+    <!-- ================= 面板区 ================= -->
+    
+    <!-- 登录面板 -->
     <div id="auth-panel" class="panel">
         <h3 id="auth-title" data-i18n="auth_title_login">登录以太</h3>
         <input type="text" id="auth-user" placeholder="唯一的以太坐标 (账号名)" data-i18n-ph="auth_user_ph" maxlength="20">
@@ -203,7 +180,6 @@
     <div id="profile-panel" class="panel">
         <h3 data-i18n="profile_title">[ 我的以太坐标 ]</h3>
         <div style="display:flex; align-items:center; gap:20px; margin-bottom:20px;">
-            <!-- 点击此容器触发换头像 -->
             <div id="profile-avatar-container" onclick="document.getElementById('update-avatar-input').click()"></div>
             <div>
                 <div id="profile-name" style="font-size:18px; font-weight:bold; color:#fff; font-family:'Shippori Mincho B1',serif;"></div>
@@ -212,6 +188,9 @@
         </div>
         <button onclick="logout()" style="border-color:#ff9999; color:#ff9999;" data-i18n="btn_logout">退出登录</button>
         <button onclick="togglePanel('profile-panel')" data-i18n="btn_close">关闭主页</button>
+        
+        <!-- 我的帖子列表将渲染在这里 -->
+        <div id="my-posts-container" style="margin-top:20px; border-top:1px dashed #444; padding-top:15px;"></div>
     </div>
 
     <!-- 管理员面板 -->
@@ -253,6 +232,31 @@
         <button onclick="togglePanel('post-form-wrapper')" data-i18n="btn_close">关闭</button>
     </div>
 
+    <!-- ================= 视图区 ================= -->
+    
+    <!-- 搜索框 (面板打开时会隐藏) -->
+    <div id="search-container">
+        <input type="text" id="search-input" placeholder="搜索..." data-i18n-ph="search_ph" oninput="handleSearch()">
+    </div>
+
+    <!-- 独立详情页 -->
+    <div id="post-detail-view">
+        <div class="back-btn" onclick="closeDetail()" data-i18n="btn_back">[ < 返回列表 ]</div>
+        <div id="detail-content-container"></div>
+    </div>
+
+    <!-- 列表页 -->
+    <div id="list-view">
+        <div id="posts-container">正在连接以太...</div>
+        <div class="pagination" id="pagination-controls" style="display:none;">
+            <button onclick="changePage(-1)" id="prev-btn" data-i18n="page_prev">上一页</button>
+            <span id="page-indicator">1 / 1</span>
+            <button onclick="changePage(1)" id="next-btn" data-i18n="page_next">下一页</button>
+        </div>
+    </div>
+
+    <!-- 隐藏的修改头像 Input -->
+    <input type="file" id="update-avatar-input" accept="image/*" style="display:none;" onchange="updateAvatar(this)">
 </div>
 
 <script>
@@ -267,12 +271,11 @@ let isAdmin = sessionStorage.getItem('lily_admin') === 'true';
 let isRegisterMode = false;
 let postsData = {};
 let configData = { announcement: '', bgImage: '' };
-let filteredPosts = [];
 let currentPage = 1;
 const pageSize = 5;
 let currentSearchTerm = '';
-let viewingProfile = false;
-let viewingPostId = null; // 详情页状态
+let activePanelId = null; // 当前打开的面板
+let viewingPostId = null; // 当前正在查看的帖子详情
 
 let clientId = localStorage.getItem('lily_client_id');
 if (!clientId) {
@@ -361,7 +364,7 @@ const i18n = {
     }
 };
 
-/* ---------- 语言切换核心逻辑 ---------- */
+/* ---------- 语言与系统初始化 ---------- */
 function cycleLang() {
     const langs = ['zh-CN', 'zh-TW', 'ja', 'en'];
     let idx = langs.indexOf(currentLang);
@@ -370,28 +373,23 @@ function cycleLang() {
     
     const names = { 'zh-CN': '简体中文', 'zh-TW': '繁體中文', 'ja': '日本語', 'en': 'English' };
     document.getElementById('lang-btn').innerText = names[currentLang];
-    
     applyLang();
-    render();
+    renderMainView(); 
 }
 
 function applyLang() {
     const dict = i18n[currentLang] || i18n['zh-CN'];
-    
     document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         if (dict[key]) el.innerText = dict[key];
     });
-    
     document.querySelectorAll('[data-i18n-ph]').forEach(el => {
         const key = el.getAttribute('data-i18n-ph');
         if (dict[key]) el.placeholder = dict[key];
     });
-    
     updateUserUI();
 }
 
-/* ---------- 工具函数 ---------- */
 const fmt = ts => {
   if (!ts) return '--';
   const d = new Date(ts), p = n => String(n).padStart(2,'0');
@@ -423,7 +421,7 @@ function containsBadWord(text) {
   return BAD_WORDS.some(w => text.toLowerCase().includes(w.toLowerCase()));
 }
 
-/* ---------- 手风琴互斥面板核心逻辑 ---------- */
+/* ---------- 核心 UI 逻辑：手风琴互斥 ---------- */
 function toggleGear() {
   const menu = document.getElementById('gear-menu');
   menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
@@ -434,47 +432,47 @@ document.addEventListener('click', e => {
 });
 
 function togglePanel(targetId) {
-  // 关闭其他所有面板
+  // 关闭所有面板
   const allPanels = ['auth-panel', 'profile-panel', 'admin-panel', 'post-form-wrapper'];
-  allPanels.forEach(id => {
-    if (id !== targetId) document.getElementById(id).style.display = 'none';
-  });
+  allPanels.forEach(id => { document.getElementById(id).style.display = 'none'; });
   
-  // 切换当前面板
-  const p = document.getElementById(targetId);
-  p.style.display = p.style.display === 'block' ? 'none' : 'block';
+  const target = document.getElementById(targetId);
   
-  // 如果打开的是个人主页，刷新一下里面的数据
-  if (p.style.display === 'block') {
-    if (targetId === 'profile-panel') openProfile();
-    p.scrollIntoView({behavior:'smooth'});
+  // 如果点的是当前已经打开的，就关闭并显示列表
+  if (activePanelId === targetId) {
+    activePanelId = null;
+    target.style.display = 'none';
+    renderMainView(); // 恢复列表和搜索
   } else {
-    if (targetId === 'profile-panel') { viewingProfile = false; render(); }
+    // 打开新面板，隐藏列表和搜索
+    activePanelId = targetId;
+    target.style.display = 'block';
+    document.getElementById('search-container').classList.add('hidden');
+    document.getElementById('list-view').classList.add('hidden');
+    document.getElementById('post-detail-view').classList.add('hidden');
+    
+    if (targetId === 'profile-panel') openProfile();
+    target.scrollIntoView({behavior:'smooth'});
   }
 }
 
-/* ---------- 搜索与分页 ---------- */
-function handleSearch() {
-  currentSearchTerm = document.getElementById('search-input').value.trim().toLowerCase();
-  currentPage = 1;
-  viewingProfile = false;
-  viewingPostId = null;
+/* 渲染主视图（列表与搜索） */
+function renderMainView() {
+  if (activePanelId) return; // 如果有面板开着，不显示列表
   
-  if (currentSearchTerm === '') {
-    // 文字清空，自动恢复全站
-    document.getElementById('search-container').style.display = 'flex';
+  if (viewingPostId) {
+    document.getElementById('post-detail-view').style.display = 'block';
+    document.getElementById('search-container').classList.add('hidden');
+    document.getElementById('list-view').classList.add('hidden');
+  } else {
+    document.getElementById('post-detail-view').style.display = 'none';
+    document.getElementById('search-container').classList.remove('hidden');
+    document.getElementById('list-view').classList.remove('hidden');
+    renderList();
   }
-  
-  render();
 }
 
-function changePage(delta) {
-  currentPage += delta;
-  render();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-/* ---------- 注册 / 登录 / 换头像 ---------- */
+/* ---------- 登录/注册/头像 ---------- */
 function switchAuthMode() {
   isRegisterMode = !isRegisterMode;
   const dict = i18n[currentLang];
@@ -497,12 +495,10 @@ async function submitAuth() {
       if (existing) return alert('该以太坐标已被占用');
       let avatar = ""; 
       const fileInput = document.getElementById('auth-avatar');
-      if (fileInput.files.length) {
-        avatar = await compressImage(fileInput.files[0], 100, 0.6);
-      }
+      if (fileInput.files.length) avatar = await compressImage(fileInput.files[0], 100, 0.6);
+      
       await fetch(`${DB_URL}/users/${encodeURIComponent(user)}.json`, {
-        method: 'PUT',
-        body: JSON.stringify({ password: pass, avatar })
+        method: 'PUT', body: JSON.stringify({ password: pass, avatar })
       });
       alert('注册成功，已自动登录');
       loginSuccess(user, avatar);
@@ -517,41 +513,30 @@ async function submitAuth() {
 function loginSuccess(user, avatar) {
   currentUser = { username: user, avatar };
   localStorage.setItem('lily_user', JSON.stringify(currentUser));
-  togglePanel('auth-panel'); // 关掉登录框
+  togglePanel('auth-panel'); // 关掉登录框，此时会自动触发 renderMainView
   updateUserUI();
-  render();
 }
 
 function logout() {
   currentUser = null;
   localStorage.removeItem('lily_user');
   updateUserUI();
-  togglePanel('profile-panel'); // 关掉主页
-  render();
+  togglePanel('profile-panel'); 
 }
 
-// 🔥 点击头像更换头像
 async function updateAvatar(input) {
   if (!input.files.length || !currentUser) return;
   try {
     const b64 = await compressImage(input.files[0], 100, 0.6);
-    // 更新数据库
     await fetch(`${DB_URL}/users/${encodeURIComponent(currentUser.username)}.json`, {
-      method: 'PATCH',
-      body: JSON.stringify({ avatar: b64 })
+      method: 'PATCH', body: JSON.stringify({ avatar: b64 })
     });
-    // 更新本地状态
     currentUser.avatar = b64;
     localStorage.setItem('lily_user', JSON.stringify(currentUser));
-    
-    // 刷新界面
-    openProfile();
-    render();
+    openProfile(); // 重新渲染主页
     alert('头像已更新');
-  } catch (e) {
-    alert('上传失败: ' + e.message);
-  }
-  input.value = ''; // 清空 input 方便下次选择
+  } catch (e) { alert('上传失败'); }
+  input.value = '';
 }
 
 function updateUserUI() {
@@ -571,14 +556,9 @@ function updateUserUI() {
   }
 }
 
-/* ---------- 个人主页 ---------- */
+/* ---------- 个人主页渲染 ---------- */
 function openProfile() {
   if (!currentUser) return;
-  viewingProfile = true;
-  viewingPostId = null;
-  currentSearchTerm = '';
-  document.getElementById('search-input').value = '';
-  currentPage = 1;
   
   const avatarContainer = document.getElementById('profile-avatar-container');
   if (currentUser.avatar) {
@@ -588,13 +568,38 @@ function openProfile() {
   }
   
   document.getElementById('profile-name').innerText = currentUser.username;
-  render();
+  
+  // 渲染我的帖子
+  let myPosts = Object.entries(postsData).map(([id, p]) => ({id, ...p}))
+                .filter(p => p.handle === currentUser.username)
+                .sort((a,b) => b.createdAt - a.createdAt);
+                
+  document.getElementById('profile-count').innerText = `共发布 ${myPosts.length} 条信号`;
+  const listContainer = document.getElementById('my-posts-container');
+  listContainer.innerHTML = '';
+  
+  if (myPosts.length === 0) {
+    listContainer.innerHTML = `<div style="color:#666; text-align:center; font-size:12px;">你还没有在以太中留下过痕迹。</div>`;
+  } else {
+    myPosts.forEach(post => {
+      let el = document.createElement('div');
+      el.className = 'post';
+      el.style.marginBottom = '10px';
+      el.onclick = () => openDetail(post.id);
+      el.innerHTML = `
+        <div class="post-header" style="margin-bottom:4px;">
+           <span style="color:#fff;">${escapeHTML(post.title)}</span>
+        </div>
+        <div style="font-size:11px; color:#666;">${fmt(post.createdAt)}</div>
+      `;
+      listContainer.appendChild(el);
+    });
+  }
 }
 
-/* ---------- 管理员认证 ---------- */
+/* ---------- 管理员 ---------- */
 function adminLogin() {
   const pwd = document.getElementById('admin-password').value;
-  const msg = document.getElementById('admin-login-msg');
   if (pwd === ADMIN_PWD) {
     isAdmin = true;
     sessionStorage.setItem('lily_admin', 'true');
@@ -602,13 +607,10 @@ function adminLogin() {
     document.getElementById('admin-console-view').style.display = 'block';
     document.getElementById('admin-badge').innerText = ' ● ADMIN';
     document.getElementById('image-upload-row').style.display = 'block';
-    document.getElementById('admin-announce-input').value = configData.announcement || '';
-    msg.innerText = '';
   } else {
-    msg.innerText = '密码错误';
+    alert('密码错误');
   }
 }
-
 function adminLogout() {
   isAdmin = false;
   sessionStorage.removeItem('lily_admin');
@@ -619,105 +621,81 @@ function adminLogout() {
   togglePanel('admin-panel');
 }
 
-/* ---------- 数据获取 ---------- */
+/* ---------- 网络请求 ---------- */
 async function loadData() {
   try {
     const res = await fetch(`${DB_URL}/posts.json?t=${Date.now()}`);
     postsData = await res.json() || {};
-    render();
-  } catch (e) {
-    if(Object.keys(postsData).length === 0) 
-        document.getElementById('posts-container').innerHTML = "<span style='color:#888;'>[ 信号中断 ]</span>";
-  }
+    renderMainView();
+    if (activePanelId === 'profile-panel') openProfile(); // 如果当前在主页，刷新主页
+  } catch (e) { console.warn(e); }
 }
 
 async function loadConfig() {
   try {
     const res = await fetch(`${DB_URL}/config.json?t=${Date.now()}`);
     configData = await res.json() || {};
-    applyConfig();
+    if (configData.announcement) {
+      document.getElementById('announcement-text').innerText = configData.announcement;
+      document.getElementById('announcement-board').style.display = 'block';
+    }
+    if (configData.bgImage) {
+      document.getElementById('bg-layer').style.backgroundImage = `url(${configData.bgImage})`;
+      document.getElementById('bg-layer').style.display = 'block';
+      document.getElementById('bg-mask').style.display = 'block';
+    }
   } catch (e) {}
 }
 
-function applyConfig() {
-  if (configData.announcement) {
-    document.getElementById('announcement-text').innerText = configData.announcement;
-    document.getElementById('announcement-board').style.display = 'block';
-  }
-  if (configData.bgImage) {
-    document.getElementById('bg-layer').style.backgroundImage = `url(${configData.bgImage})`;
-    document.getElementById('bg-layer').style.display = 'block';
-    document.getElementById('bg-mask').style.display = 'block';
-  } else {
-    document.getElementById('bg-layer').style.display = 'none';
-    document.getElementById('bg-mask').style.display = 'none';
-  }
-}
-
-/* ---------- 发帖 ---------- */
 async function submitPost() {
   if (!currentUser) return alert('请先在设定中登录或注册');
-  
   const title = document.getElementById('post-title').value.trim() || '無題';
   const msg = document.getElementById('post-message').value;
   const fileInput = document.getElementById('post-image');
 
   if (!msg.trim() && !(isAdmin && fileInput.files.length)) return alert('内容不能为空');
-
-  if (!isAdmin && (containsBadWord(title) || containsBadWord(msg))) {
-    return alert('文字包含违规词汇，请修改。');
-  }
+  if (!isAdmin && (containsBadWord(title) || containsBadWord(msg))) return alert('文字包含违规词汇，请修改。');
 
   let image = null;
-  if (isAdmin && fileInput.files.length) {
-    image = await compressImage(fileInput.files[0], 800, 0.6);
-  }
+  if (isAdmin && fileInput.files.length) image = await compressImage(fileInput.files[0], 800, 0.6);
 
   try {
-    document.getElementById('posts-container').innerHTML = "发送中...";
     await fetch(`${DB_URL}/posts.json`, {
       method: 'POST',
       body: JSON.stringify({
-        handle: currentUser.username,
-        avatar: currentUser.avatar || "",
-        title, content: msg, image,
-        likes: [], replies: [], createdAt: Date.now()
+        handle: currentUser.username, avatar: currentUser.avatar || "",
+        title, content: msg, image, likes: [], replies: [], createdAt: Date.now()
       })
     });
     document.getElementById('post-message').value = '';
     document.getElementById('post-image').value = '';
-    togglePanel('post-form-wrapper'); // 关掉发帖框
+    togglePanel('post-form-wrapper'); // 关掉面板
     currentPage = 1;
-    viewingProfile = false;
-    document.getElementById('search-input').value = '';
-    currentSearchTerm = '';
     await loadData();
-  } catch (e) { alert('发送失败'); loadData(); }
+  } catch (e) { alert('发送失败'); }
 }
 
-/* ---------- 点赞与回复 ---------- */
 async function toggleLike(id, event) {
-  if(event) event.stopPropagation(); // 防止触发进入详情页
-  const post = postsData[id];
-  if (!post) return;
+  if(event) event.stopPropagation();
+  const post = postsData[id]; if (!post) return;
   let likes = post.likes || [];
   const index = likes.indexOf(clientId);
   if (index > -1) likes.splice(index, 1); else likes.push(clientId);
-  
   post.likes = likes;
-  render();
+  
+  if (viewingPostId) openDetail(id); // 如果详情页开着，刷新详情页
+  else renderMainView(); // 刷新列表
+
   await fetch(`${DB_URL}/posts/${id}.json`, { method: 'PATCH', body: JSON.stringify({ likes }) });
 }
 
 async function addReply(id, event) {
   if(event) event.stopPropagation();
   if (!currentUser) return alert('请先登录');
-  const text = prompt("回复内容:");
-  if (!text) return;
+  const text = prompt("回复内容:"); if (!text) return;
   if (!isAdmin && containsBadWord(text)) return alert('包含违规词');
   
-  const post = postsData[id];
-  if (!post) return;
+  const post = postsData[id]; if (!post) return;
   if (!post.replies) post.replies = [];
   post.replies.push({ id: Math.random().toString(36).slice(2), handle: currentUser.username, content: text, createdAt: Date.now() });
   
@@ -735,55 +713,39 @@ async function deleteReply(postId, replyId, event) {
   loadData();
 }
 
-/* ---------- 删帖 ---------- */
 async function deletePost(id, event) {
   if(event) event.stopPropagation();
-  const post = postsData[id];
-  if (!isAdmin && (!currentUser || post.handle !== currentUser.username)) return;
+  const post = postsData[id]; if (!post) return;
+  
+  // 权限校验：管理员或作者本人
+  const canDelete = isAdmin || (currentUser && post.handle === currentUser.username);
+  if (!canDelete) return;
+
   if (!confirm('确定摧毁此信号吗？')) return;
-  await fetch(`${DB_URL}/posts/${id}.json`, { method: 'DELETE' });
-  closeDetail();
-  loadData();
+  try {
+    await fetch(`${DB_URL}/posts/${id}.json`, { method: 'DELETE' });
+    closeDetail();
+    if (activePanelId === 'profile-panel') openProfile();
+    loadData();
+  } catch(e) { alert("删除失败"); }
 }
 
-/* ---------- 管理员全局操作 ---------- */
-async function saveAnnouncement() {
-  const text = document.getElementById('admin-announce-input').value;
-  await fetch(`${DB_URL}/config.json`, { method: 'PATCH', body: JSON.stringify({ announcement: text }) });
-  loadConfig(); alert('已保存');
-}
-async function changeBackground() {
-  const fi = document.getElementById('admin-bg-input');
-  if (!fi.files.length) return;
-  const b64 = await compressImage(fi.files[0], 1000, 0.5);
-  await fetch(`${DB_URL}/config.json`, { method: 'PATCH', body: JSON.stringify({ bgImage: b64 }) });
-  loadConfig(); fi.value = ''; alert('背景已更新');
-}
-async function clearBackground() {
-  await fetch(`${DB_URL}/config.json`, { method: 'PATCH', body: JSON.stringify({ bgImage: "" }) });
-  loadConfig();
-}
-async function wipeData() {
-  if (!confirm('⚠ 确定清空全站数据？')) return;
-  await fetch(`${DB_URL}/posts.json`, { method: 'DELETE' });
-  closeDetail(); loadData();
-}
-
-/* ---------- 详情页逻辑 ---------- */
+/* ---------- 详情页渲染 ---------- */
 function openDetail(id) {
   viewingPostId = id;
-  document.getElementById('list-view').style.display = 'none';
-  document.getElementById('search-container').style.display = 'none';
+  activePanelId = null;
+  document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
+  
+  document.getElementById('search-container').classList.add('hidden');
+  document.getElementById('list-view').classList.add('hidden');
   document.getElementById('post-detail-view').style.display = 'block';
   
   const post = postsData[id];
   const dict = i18n[currentLang];
-  
   if (!post) return;
   
-  const avatarHTML = post.avatar 
-        ? `<img src="${post.avatar}" class="post-avatar">` 
-        : `<div class="post-avatar-text">${(post.handle || 'A').charAt(0).toUpperCase()}</div>`;
+  const avatarHTML = post.avatar ? `<img src="${post.avatar}" class="post-avatar">` : `<div class="post-avatar-text">${(post.handle || 'A').charAt(0).toUpperCase()}</div>`;
+  const canDelete = isAdmin || (currentUser && post.handle === currentUser.username);
 
   let html = `<div class="post" style="cursor:default; padding:20px;">
       <div class="post-header" style="margin-bottom:15px;">
@@ -796,7 +758,6 @@ function openDetail(id) {
       
   if (post.image) html += `<img src="${post.image}" class="post-image">`;
   
-  // 详情页里的回复
   if (post.replies && post.replies.length) {
       post.replies.sort((a,b)=>a.createdAt-b.createdAt).forEach(r => {
         html += `<div class="reply">
@@ -814,34 +775,40 @@ function openDetail(id) {
           <span>${isLiked ? '❤' : '♡'}</span> <span>${likes.length}</span>
       </span>
       <a onclick="addReply('${post.id}', event)">${dict.reply_btn}</a>
-      ${(isAdmin || (currentUser && post.handle === currentUser.username)) ? 
-          `<a class="del-btn" onclick="deletePost('${post.id}', event)">${dict.del_btn}</a>` : ''}
+      ${canDelete ? `<a class="del-btn" onclick="deletePost('${post.id}', event)">${dict.del_btn}</a>` : ''}
   </div></div>`;
 
   document.getElementById('detail-content-container').innerHTML = html;
+  window.scrollTo(0,0);
 }
 
 function closeDetail() {
   viewingPostId = null;
   document.getElementById('post-detail-view').style.display = 'none';
-  document.getElementById('list-view').style.display = 'block';
-  document.getElementById('search-container').style.display = 'flex';
+  renderMainView(); // 恢复列表视图
 }
 
-/* ---------- 渲染列表 ---------- */
-function render() {
-  if (viewingPostId) return; // 如果正在看详情，就不渲染列表了
+/* ---------- 主列表渲染 ---------- */
+function handleSearch() {
+  currentSearchTerm = document.getElementById('search-input').value.trim().toLowerCase();
+  currentPage = 1;
+  renderMainView();
+}
 
+function changePage(delta) {
+  currentPage += delta;
+  renderMainView();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderList() {
   const container = document.getElementById('posts-container');
   const pagination = document.getElementById('pagination-controls');
   const dict = i18n[currentLang];
   
   let allPosts = Object.entries(postsData).map(([id, p]) => ({id, ...p})).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-  if (viewingProfile && currentUser) {
-    allPosts = allPosts.filter(p => p.handle === currentUser.username);
-    document.getElementById('profile-count').innerText = dict.profile_count_1 + allPosts.length + dict.profile_count_2;
-  } else if (currentSearchTerm) {
+  if (currentSearchTerm) {
     allPosts = allPosts.filter(p => 
       (p.handle && p.handle.toLowerCase().includes(currentSearchTerm)) ||
       (p.title && p.title.toLowerCase().includes(currentSearchTerm)) ||
@@ -873,12 +840,10 @@ function render() {
   pagePosts.forEach((post, index) => {
     const el = document.createElement('div');
     el.className = 'post';
-    // 点击卡片进入详情页
     el.onclick = () => openDetail(post.id);
 
-    const avatarHTML = post.avatar 
-        ? `<img src="${post.avatar}" class="post-avatar">` 
-        : `<div class="post-avatar-text">${(post.handle || 'A').charAt(0).toUpperCase()}</div>`;
+    const avatarHTML = post.avatar ? `<img src="${post.avatar}" class="post-avatar">` : `<div class="post-avatar-text">${(post.handle || 'A').charAt(0).toUpperCase()}</div>`;
+    const canDelete = isAdmin || (currentUser && post.handle === currentUser.username);
 
     let html = `<div class="post-header">
         ${avatarHTML}
@@ -889,7 +854,6 @@ function render() {
     
     html += `<div class="post-title">${escapeHTML(post.title)}</div>`;
     
-    // 长贴渐隐
     const isLong = post.content && post.content.length > 150;
     html += `<div class="post-content-wrap">
         <div class="post-content">${escapeHTML(post.content)}</div>
@@ -899,9 +863,8 @@ function render() {
     
     if (post.image) html += `<img src="${post.image}" class="post-image">`;
     
-    // 列表页最多只显示3条回复，多了去详情页看
     if (post.replies && post.replies.length) {
-      let repliesToShow = post.replies.slice(-3); // 显示最新的3条
+      let repliesToShow = post.replies.slice(-3);
       repliesToShow.forEach(r => {
         html += `<div class="reply">
             <div class="post-header" style="margin-bottom:4px;">> HANDLE: ${r.handle}</div>
@@ -915,12 +878,13 @@ function render() {
 
     const likes = post.likes || [];
     const isLiked = likes.includes(clientId);
-    // 使用 event 阻止冒泡，防止点爱心时跳进详情页
+    // 列表页直接显示删除按钮（管理员或作者）
     html += `<div class="post-actions">
         <span class="like-btn ${isLiked ? 'liked':''}" onclick="toggleLike('${post.id}', event)">
             <span>${isLiked ? '❤' : '♡'}</span> <span>${likes.length}</span>
         </span>
         <a onclick="addReply('${post.id}', event)">${dict.reply_btn}</a>
+        ${canDelete ? `<a class="del-btn" onclick="deletePost('${post.id}', event)">${dict.del_btn}</a>` : ''}
     </div>`;
 
     el.innerHTML = html;
@@ -949,7 +913,7 @@ window.onload = () => {
   loadConfig();
   loadData();
   
-  setInterval(() => { if(!currentSearchTerm && !viewingProfile && !viewingPostId) loadData(); }, 30000);
+  setInterval(() => { if(!activePanelId && !viewingPostId) loadData(); }, 30000);
 };
 </script>
 </body>
