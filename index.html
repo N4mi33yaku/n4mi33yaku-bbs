@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,36 +9,42 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&display=swap" rel="stylesheet">
 
 <style>
+    /* 🎬 全局 CRT 滤镜与复古感 */
     body {
         background:#000; color:#d4d4d4;
         font-family:"Courier New",Courier,monospace,"MS Gothic","Microsoft JhengHei";
-        font-size:13px; margin:0; min-height:100vh;
+        font-size:13px; margin:0; min-height:100vh; overflow-x: hidden;
+    }
+    body::after {
+        content: " "; display: block; position: fixed; top: 0; left: 0; bottom: 0; right: 0;
+        background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.3) 3px);
+        z-index: 9999; pointer-events: none; opacity: 0.4;
     }
     #bg-layer { position:fixed; inset:0; z-index:-2; background-size:cover; background-position:center; background-repeat:no-repeat; display:none; }
-    #bg-mask { position:fixed; inset:0; z-index:-1; background:linear-gradient(180deg, rgba(0,0,0,.20) 0%, rgba(0,0,0,.35) 100%); display:none; }
-    .content-wrapper { position:relative; z-index:10; max-width:600px; margin:0 auto; padding:20px; }
+    #bg-mask { position:fixed; inset:0; z-index:-1; background:linear-gradient(180deg, rgba(0,0,0,.3) 0%, rgba(0,0,0,.6) 100%); display:none; }
+
+    /* 🖥️ 横屏双列布局 */
+    .main-container { display: flex; justify-content: center; max-width: 1200px; margin: 0 auto; padding: 20px; gap: 20px; }
+    .left-column { flex: 1; max-width: 600px; position: relative; z-index: 10; }
+    .right-column { display: none; flex: 1; max-width: 600px; position: relative; z-index: 10; }
+    
+    /* 横屏时显示右侧 */
+    @media (orientation: landscape) and (min-width: 700px) {
+        .right-column { display: block; }
+    }
 
     h1 {
-        font-family:"Shippori Mincho B1","Noto Serif JP","Songti SC","SimSun","MS Mincho",serif;
+        font-family:"Shippori Mincho B1","Noto Serif JP","Songti SC",serif;
         font-weight:800; font-size:20px; letter-spacing:2px; color:#fff;
         border-bottom:1px solid rgba(255,255,255,.35); padding-bottom:8px; margin:0 0 12px;
-        text-shadow:0 2px 10px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.7);
+        text-shadow:0 2px 10px rgba(0,0,0,.9);
         cursor: pointer; 
     }
     
-    .admin-dot {
-        display: inline-block; width: 6px; height: 6px; background: #fff; border-radius: 50%;
-        margin-left: 6px; vertical-align: middle;
-        box-shadow: 0 0 8px #fff, 0 0 12px #fff;
-        animation: pulse 2s infinite;
-    }
+    .admin-dot { display: inline-block; width: 6px; height: 6px; background: #fff; border-radius: 50%; margin-left: 6px; vertical-align: middle; box-shadow: 0 0 8px #fff, 0 0 12px #fff; animation: pulse 2s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; box-shadow: 0 0 8px #fff; } 50% { opacity: 0.5; box-shadow: 0 0 2px #fff; } }
 
-    .nav { 
-        margin-bottom:20px; font-size:12px; color:#ccc; 
-        display:flex; justify-content:space-between; align-items:flex-start; 
-        flex-wrap:wrap; gap:10px; text-shadow:0 1px 4px rgba(0,0,0,.9); position:relative; 
-    }
+    .nav { margin-bottom:20px; font-size:12px; color:#ccc; display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; position:relative; }
     .nav-left { display:flex; gap:10px; align-items:center; flex-wrap:wrap; flex:1; }
     .nav-right { display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
     .nav-item { white-space:nowrap; }
@@ -49,44 +55,28 @@
     .nav-btn {
         background:rgba(0,0,0,.55); color:#ccc; border:1px solid rgba(255,255,255,.25);
         padding:4px 12px; cursor:pointer; font-family:inherit; font-size:12px;
-        transition:.2s; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
-        border-radius: 20px; white-space: nowrap;
+        transition:.2s; backdrop-filter:blur(4px); border-radius: 20px; white-space: nowrap;
     }
     .nav-btn:hover { background:rgba(255,255,255,.15); color:#fff; border-color:rgba(255,255,255,.5); }
     
     #gear-menu {
         display:none; position:absolute; top:35px; right:0; width:140px;
         background:rgba(15,15,15,.95); border:1px solid rgba(255,255,255,.3);
-        backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-        border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,.8); z-index:100; overflow:hidden;
+        backdrop-filter:blur(10px); border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,.8); z-index:100; overflow:hidden;
     }
-    #gear-menu div {
-        padding:10px 15px; border-bottom:1px solid rgba(255,255,255,.1);
-        cursor:pointer; transition:.2s; color:#ccc; font-size:13px;
-    }
+    #gear-menu div { padding:10px 15px; border-bottom:1px solid rgba(255,255,255,.1); cursor:pointer; transition:.2s; color:#ccc; font-size:13px; }
     #gear-menu div:hover { background:rgba(255,255,255,.15); color:#fff; }
-    #gear-menu div:last-child { border-bottom:none; }
 
-    /* 🎬 莉莉周打字特效 */
+    /* 输入框与方块光标 */
     select, input[type=text], input[type=password], textarea, input[type=file] {
         background:rgba(0,0,0,.7); color:#fff; border:1px solid rgba(255,255,255,.2);
         padding:10px 14px; font-family:inherit; font-size:13px; outline:none; box-sizing:border-box; width:100%;
-        margin-bottom:12px; border-radius: 20px; transition: border-color 0.2s;
+        margin-bottom:12px; border-radius: 20px; caret-color: transparent; /* 隐藏原生光标 */
     }
     textarea { border-radius: 16px; }
     
-    /* 聚焦时的扫描线和故障感 */
-    input:focus, textarea:focus { 
-        border-color:rgba(255,255,255,.6); 
-        background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.03) 2px, rgba(255,255,255,0.03) 4px);
-        animation: crt-flicker 0.15s infinite alternate;
-    }
-    @keyframes crt-flicker { 0% { opacity: 0.95; } 100% { opacity: 1; } }
-
-    /* 打字时的乱码色差动画 */
-    .typing-glitch {
-        text-shadow: 1px 0 0 rgba(255,0,0,0.5), -1px 0 0 rgba(0,255,255,0.5);
-    }
+    .fake-cursor { display: inline-block; width: 6px; height: 14px; background: #fff; animation: blink-cursor 0.8s infinite; vertical-align: middle; margin-left: 2px; }
+    @keyframes blink-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
     button {
         background:rgba(0,0,0,.6); color:#fff; border:1px solid rgba(255,255,255,.5);
@@ -94,63 +84,48 @@
         border-radius: 20px;
     }
     button:hover { background:#fff; color:#000; border-color:#fff; }
-    button:disabled { opacity: 0.5; cursor:not-allowed; background:rgba(0,0,0,.6); color:#aaa; border-color:#444; }
+    button:disabled { opacity: 0.5; cursor:not-allowed; }
 
     #search-container { display:flex; margin-bottom:20px; }
     #search-container input { margin-bottom:0; border-radius: 20px; }
 
     .panel {
-        display:none; background:rgba(0,0,0,.7); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+        display:none; background:rgba(15,15,15,.7); backdrop-filter:blur(10px);
         border:1px solid rgba(255,255,255,.15); padding:20px; margin-bottom:20px; border-radius:12px;
     }
-    .panel h3 { margin:0 0 15px; color:#fff; font-family:"Shippori Mincho B1","Songti SC",serif; font-size:16px; border-bottom:1px dashed rgba(255,255,255,.2); padding-bottom:8px; }
+    .panel h3 { margin:0 0 15px; color:#fff; font-family:"Shippori Mincho B1",serif; font-size:16px; border-bottom:1px dashed rgba(255,255,255,.2); padding-bottom:8px; }
     
-    #announcement-board {
-        display:none; padding:10px 14px; margin-bottom:20px; border-radius:12px;
-        border:1px solid rgba(255,255,255,.35); background:rgba(0,0,0,.7); 
-        backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-        color:#fff; font-size:13px;
-    }
+    #announcement-board { display:none; padding:10px 14px; margin-bottom:20px; border-radius:12px; border:1px solid rgba(255,255,255,.35); background:rgba(15,15,15,.7); backdrop-filter:blur(10px); color:#fff; font-size:13px; }
 
+    /* 帖子卡片 */
     .post {
-        background:rgba(0,0,0,.55); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+        background:rgba(15,15,15,.6); backdrop-filter:blur(8px);
         border:1px solid rgba(255,255,255,.08); border-radius:12px;
         padding:14px 16px; margin-bottom:16px; box-shadow:0 2px 12px rgba(0,0,0,.4);
-        cursor: pointer; transition: .2s; position:relative;
-        user-select: none; -webkit-user-select: none;
+        cursor: pointer; transition: .2s; position:relative; user-select: none;
     }
-    .post:hover { background:rgba(20,20,20,.65); }
+    .post:hover { background:rgba(30,30,30,.7); }
     .post-header { display:flex; align-items:center; gap:8px; font-size:11px; color:#aaa; margin-bottom:8px; flex-wrap: wrap; }
-    
     .post-avatar { width:22px; height:22px; border-radius:50%; object-fit:cover; border:1px solid rgba(255,255,255,.3); }
     .post-avatar-text { width:20px; height:20px; border-radius:50%; border:1px solid rgba(255,255,255,.4); display:flex; align-items:center; justify-content:center; font-size:10px; color:#fff; background:rgba(0,0,0,.5); }
-    
-    .post-title { font-family:"Shippori Mincho B1","Noto Serif JP","Songti SC",serif; font-weight:700; color:#fff; margin-bottom:10px; font-size:15px; word-break:break-word; }
-    
+    .post-title { font-family:"Shippori Mincho B1",serif; font-weight:700; color:#fff; margin-bottom:10px; font-size:15px; word-break:break-word; }
     .post-content-wrap { position: relative; max-height: 220px; overflow: hidden; margin-bottom:10px; }
     .post-content { white-space:pre-wrap; line-height:1.6; word-break:break-word; color:#e8e8e8; }
     .post-fade { position: absolute; bottom: 0; left: 0; right: 0; height: 60px; background: linear-gradient(to bottom, transparent, rgba(15,15,15,0.9)); pointer-events: none; }
     .read-more { display:block; font-size:11px; color:#888; text-align:right; margin-top:-5px; margin-bottom:10px; }
-    
     .post-image { max-width:100%; border:1px solid rgba(255,255,255,.2); margin:10px 0; border-radius:8px; }
-    
     .reply { margin:8px 0 0 0; padding:8px 12px; background:rgba(255,255,255,.05); border-left:2px solid rgba(255,255,255,.25); border-radius:0 8px 8px 0; }
     .post-actions { display:flex; gap:15px; font-size:12px; margin-top:12px; align-items:center; flex-wrap:wrap; }
     .like-btn { color:#999; cursor:pointer; user-select:none; transition:.2s; display:flex; align-items:center; gap:3px; }
     .like-btn.liked { color:#fff; font-weight:bold; text-shadow: 0 0 5px #fff; }
     
-    /* 🚨 幽灵手势面板（方案B：代码注入） */
-    .admin-ctx {
-        display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.1);
-        font-size: 11px; color: #777; font-family: monospace; gap: 12px; flex-wrap: wrap;
-        animation: fadeIn 0.2s ease-in-out;
-    }
+    /* 幽灵手势菜单 (方案B：代码注入) */
+    .admin-ctx { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.1); font-size: 11px; color: #777; font-family: monospace; gap: 12px; flex-wrap: wrap; animation: fadeIn 0.2s; }
     .admin-ctx.active { display: flex; }
     .ctx-btn { cursor: pointer; transition: 0.2s; }
     .ctx-btn:hover { color: #fff; text-shadow: 0 0 5px #fff; }
     .ctx-btn.danger { color: #ff9999; }
     .ctx-btn.danger:hover { text-shadow: 0 0 5px #ff9999; }
-
     @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
 
     #post-detail-view { display: none; }
@@ -166,148 +141,180 @@
     .profile-avatar-text { width:60px; height:60px; border-radius:50%; border:1px solid #555; display:flex; align-items:center; justify-content:center; font-size:24px; color:#fff; background:rgba(0,0,0,.5); font-family:'Shippori Mincho B1',serif; }
     #profile-avatar-container { cursor: pointer; position: relative; transition: opacity .2s; }
     #profile-avatar-container:hover { opacity: 0.7; }
-    #profile-avatar-container::after { content: '点击更换'; position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 10px; color: #888; white-space: nowrap; opacity: 0; transition: .2s; }
-    #profile-avatar-container:hover::after { opacity: 1; }
 
     .hidden { display: none !important; }
-    
     .close-panel-btn { background: transparent; color: #aaa; border: 1px dashed #555; width: 100%; text-align: center; margin-top: 15px; font-weight: normal; }
     .close-panel-btn:hover { background: rgba(255,255,255,.1); color: #fff; border-color: #fff; }
-
-    .type-cursor { display: inline-block; width: 8px; height: 14px; background-color: #fff; animation: blink-cursor 0.8s infinite; vertical-align: middle; margin-left: 2px; }
-    @keyframes blink-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-
-    .pin-badge, .lock-badge {
-        font-size: 10px; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,.1);
-        border: 1px solid rgba(255,255,255,.3); margin-left: 5px; font-family: sans-serif; color: #fff;
-    }
-    
-    .loading-text { text-align:center; margin-top:30px; color:#fff; text-shadow: 0 0 8px #fff; }
+    .pin-badge, .lock-badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.3); margin-left: 5px; font-family: sans-serif; color: #fff; }
+    .loading-text { text-align:center; margin-top:30px; color:#fff; text-shadow: 0 0 8px #fff; font-family: monospace;}
     .error-text { text-align:center; margin-top:30px; color:#ff9999; }
+
+    /* 📖 右侧阅读器面板 */
+    #right-reader-panel {
+        display: none; background: rgba(10,10,10,0.6); backdrop-filter: blur(12px);
+        border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
+        padding: 30px; height: calc(100vh - 40px); overflow-y: auto;
+        box-shadow: 0 0 30px rgba(0,0,0,0.8);
+    }
+    .book-meta { font-size: 10px; color: #777; margin-bottom: 20px; font-family: monospace; }
+    .book-toc { display: flex; flex-direction: column; gap: 12px; }
+    .toc-item { color: #ddd; cursor: pointer; font-size: 14px; text-decoration: none; transition: 0.2s; }
+    .toc-item:hover { color: #fff; text-shadow: 0 0 8px #fff; }
+    .book-reader { display: none; font-family: "Shippori Mincho B1", "Noto Serif JP", serif; font-size: 15px; line-height: 2; color: #eee; white-space: pre-wrap; }
+    .book-controls { margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px; text-align: right; }
 </style>
 </head>
 <body>
 <div id="bg-layer"></div>
 <div id="bg-mask"></div>
-<div class="content-wrapper">
-    <h1 onclick="goHome()">N4mi33yaku - Lily Holic BBS<span id="admin-badge" class="admin-badge"></span></h1>
-    
-    <div class="nav">
-        <div class="nav-left">
-            <div class="nav-item">[ <a onclick="manualRefresh()" data-i18n="nav_update">更新</a> ]</div>
-            <div class="nav-item">[ <a onclick="randomPost()" data-i18n="nav_random">随机</a> ]</div>
-            <div class="nav-item" id="user-status">信号: 访客</div>
+
+<div class="main-container">
+    <!-- 左侧：主论坛 -->
+    <div class="left-column">
+        <h1 onclick="goHome()">N4mi33yaku - Lily Holic BBS<span id="admin-badge" class="admin-badge"></span></h1>
+        
+        <div class="nav">
+            <div class="nav-left">
+                <div class="nav-item">[ <a onclick="manualRefresh()" data-i18n="nav_update">更新</a> ]</div>
+                <div class="nav-item">[ <a onclick="randomPost()" data-i18n="nav_random">随机</a> ]</div>
+                <div class="nav-item" id="user-status">信号: 访客</div>
+            </div>
+            <div class="nav-right">
+                <button class="nav-btn" onclick="togglePanel('post-form-wrapper')" data-i18n="btn_msg">留言</button>
+                <button class="nav-btn" onclick="toggleGear()" id="settings-btn" data-i18n="menu_settings">设定</button>
+                
+                <div id="gear-menu">
+                    <div id="gear-auth-btn" onclick="togglePanel('auth-panel')" data-i18n="menu_auth">登录 / 注册</div>
+                    <div id="gear-profile-btn" onclick="togglePanel('profile-panel')" style="display:none;" data-i18n="menu_profile">我的主页</div>
+                    <div id="gear-admin-btn" onclick="togglePanel('admin-panel')" data-i18n="menu_admin">以太管理者</div>
+                    <div id="gear-book-btn" onclick="toggleBook()" style="display:none;">[ 原作 ]</div>
+                    <div onclick="cycleLang()" id="lang-btn">Language</div>
+                </div>
+            </div>
         </div>
-        <div class="nav-right">
-            <button class="nav-btn" onclick="togglePanel('post-form-wrapper')" data-i18n="btn_msg">留言</button>
-            <button class="nav-btn" onclick="toggleGear()" id="settings-btn" data-i18n="menu_settings">设定</button>
+
+        <div id="announcement-board">
+            <strong data-i18n="notice_title">[ 站长公告 ]</strong> <span id="announcement-text"></span>
+        </div>
+
+        <!-- 面板区 -->
+        <div id="auth-panel" class="panel">
+            <h3 id="auth-title" data-i18n="auth_title_login">登录以太</h3>
+            <input type="text" id="auth-user" placeholder="唯一的以太坐标 (账号名)" data-i18n-ph="auth_user_ph" maxlength="20">
+            <input type="password" id="auth-pass" placeholder="密码 (请勿使用真实密码!)" data-i18n-ph="auth_pass_ph" maxlength="20">
+            <div id="register-avatar-row" style="display:none; margin-bottom:12px;">
+                <label style="font-size:12px; color:#aaa; display:block; margin-bottom:5px;" data-i18n="auth_avatar">上传头像 (可选):</label>
+                <input type="file" id="auth-avatar" accept="image/*" style="border:none; padding:0;">
+            </div>
+            <button onclick="submitAuth()" id="auth-submit-btn" data-i18n="btn_login">登录</button>
+            <button onclick="togglePanel('auth-panel')" data-i18n="btn_close">关闭</button>
+            <div style="margin-top:10px; font-size:12px; cursor:pointer; text-decoration:underline;" onclick="switchAuthMode()">
+                <span id="auth-switch-text" data-i18n="switch_to_reg">没有账号？去注册</span>
+            </div>
+            <button class="close-panel-btn" onclick="goHome()" data-i18n="btn_back_list">[ 返回帖子列表 ]</button>
+        </div>
+
+        <div id="profile-panel" class="panel">
+            <h3 data-i18n="profile_title">[ 我的以太坐标 ]</h3>
+            <div style="display:flex; align-items:center; gap:20px; margin-bottom:20px;">
+                <div id="profile-avatar-container" onclick="document.getElementById('update-avatar-input').click()"></div>
+                <div>
+                    <div id="profile-name" style="font-size:18px; font-weight:bold; color:#fff;"></div>
+                    <div id="profile-count" style="font-size:12px; color:#888; margin-top:5px;"></div>
+                </div>
+            </div>
+            <button onclick="logout()" style="border-color:#ff9999; color:#ff9999;" data-i18n="btn_logout">退出登录</button>
+            <button onclick="togglePanel('profile-panel')" data-i18n="btn_close">关闭主页</button>
+            <div id="my-posts-container" style="margin-top:20px; border-top:1px dashed #444; padding-top:15px;"></div>
+            <button class="close-panel-btn" onclick="goHome()" data-i18n="btn_back_list">[ 返回帖子列表 ]</button>
+        </div>
+
+        <div id="admin-panel" class="panel">
+            <h3 data-i18n="admin_title">[ 以太管理者 ]</h3>
+            <div id="admin-login-view">
+                <input type="password" id="admin-password" placeholder="管理员密码" data-i18n-ph="admin_pwd_ph">
+                <button onclick="adminLogin()" data-i18n="btn_verify">验证身份</button>
+                <button onclick="togglePanel('admin-panel')" data-i18n="btn_close">关闭</button>
+                <div id="admin-login-msg" style="color:#ff9999; font-size:12px; margin-top:8px;"></div>
+            </div>
+            <div id="admin-console-view" style="display:none;">
+                <textarea id="admin-announce-input" rows="2" placeholder="发布全站公告..." data-i18n-ph="admin_announce_ph"></textarea>
+                <button onclick="saveAnnouncement()" data-i18n="btn_save">保存公告</button>
+                <div style="margin-top:15px; border-top:1px dashed #444; padding-top:15px;">
+                    <label style="font-size:12px; color:#aaa; display:block; margin-bottom:5px;" data-i18n="admin_bg_label">设置全站背景图:</label>
+                    <input type="file" id="admin-bg-input" accept="image/*">
+                    <button onclick="changeBackground()" data-i18n="btn_apply">应用背景</button>
+                    <button onclick="clearBackground()" data-i18n="btn_clear">清除背景</button>
+                </div>
+                <div style="margin-top:15px; border-top:1px dashed #444; padding-top:15px;">
+                    <button onclick="wipeData()" style="color:#ff9999;" data-i18n="btn_wipe">⚠ 摧毁所有帖子</button>
+                    <button onclick="adminLogout()" data-i18n="btn_admin_logout">退出管理员</button>
+                </div>
+            </div>
+            <button class="close-panel-btn" onclick="goHome()" data-i18n="btn_back_list">[ 返回帖子列表 ]</button>
+        </div>
+
+        <div id="post-form-wrapper" class="panel">
+            <h3 data-i18n="form_title">[ 向以太发送信号 ]</h3>
+            <input type="text" id="post-title" placeholder="TITLE (标题)" data-i18n-ph="form_title_ph" maxlength="50">
+            <textarea id="post-message" rows="4" placeholder="MESSAGE (正文)" data-i18n-ph="form_msg_ph" maxlength="2000"></textarea>
+            <div id="image-upload-row" style="display:none; margin-bottom:12px;">
+                <label style="font-size:12px; color:#aaa; display:block; margin-bottom:5px;" data-i18n="form_img_label">附带图片 (仅管理员):</label>
+                <input type="file" id="post-image" accept="image/*" style="border:none; padding:0;">
+            </div>
+            <div class="system-notice" data-i18n="form_notice">* SYSTEM NOTICE: 发布即表示你同意将本信号的所有权永久移交至本站。</div>
+            <button onclick="submitPost()" id="submit-post-btn" data-i18n="btn_send">[ 发送至以太 ]</button>
+            <button onclick="togglePanel('post-form-wrapper')" data-i18n="btn_close">关闭</button>
+            <button class="close-panel-btn" onclick="goHome()" data-i18n="btn_back_list">[ 返回帖子列表 ]</button>
+        </div>
+
+        <div id="search-container">
+            <input type="text" id="search-input" placeholder="搜索..." data-i18n-ph="search_ph" oninput="debouncedSearch()">
+        </div>
+
+        <div id="post-detail-view">
+            <div class="back-btn" onclick="closeDetail()" data-i18n="btn_back">[ < 返回列表 ]</div>
+            <div id="detail-content-container"></div>
+        </div>
+
+        <div id="list-view">
+            <div id="posts-container">
+                <div class="loading-text" id="initial-loading">> 正在建立以太连接... <span class="fake-cursor"></span></div>
+            </div>
+            <div class="pagination" id="pagination-controls" style="display:none;">
+                <button onclick="changePage(-1)" id="prev-btn" data-i18n="page_prev">上一页</button>
+                <span id="page-indicator">1 / 1</span>
+                <button onclick="changePage(1)" id="next-btn" data-i18n="page_next">下一页</button>
+            </div>
+        </div>
+
+        <input type="file" id="update-avatar-input" accept="image/*" style="display:none;" onchange="updateAvatar(this)">
+    </div>
+
+    <!-- 右侧：小说阅读器 -->
+    <div class="right-column">
+        <div id="right-reader-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h2 style="font-family:'Shippori Mincho B1',serif; margin:0; font-size:18px; color:#fff;">[ リリイ・シュシュのすべて ]</h2>
+                <span class="nav-btn" onclick="toggleBook()" style="font-size:11px;">✕ 关闭</span>
+            </div>
+            <div class="book-meta">
+                [ 文本来源: N4mi33yaku ]<br>
+                [ 来源文件: novel.txt.epub ]
+            </div>
             
-            <div id="gear-menu">
-                <div id="gear-auth-btn" onclick="togglePanel('auth-panel')" data-i18n="menu_auth">登录 / 注册</div>
-                <div id="gear-profile-btn" onclick="togglePanel('profile-panel')" style="display:none;" data-i18n="menu_profile">我的主页</div>
-                <div id="gear-admin-btn" onclick="togglePanel('admin-panel')" data-i18n="menu_admin">以太管理者</div>
-                <div onclick="cycleLang()" id="lang-btn">Language</div>
+            <div id="book-toc" class="book-toc">
+                <div class="toc-item" onclick="loadNovelTOC()">[ 点击读取以太记忆 ]</div>
+            </div>
+            
+            <div id="book-reader" class="book-reader">
+                <div id="reader-content"></div>
+                <div class="book-controls">
+                    <span class="nav-btn" onclick="showTOC()" style="margin-right:10px;">[ 目录 ]</span>
+                </div>
             </div>
         </div>
     </div>
-
-    <div id="announcement-board">
-        <strong data-i18n="notice_title">[ 站长公告 ]</strong> <span id="announcement-text"></span>
-    </div>
-
-    <!-- ================= 面板区 ================= -->
-    <div id="auth-panel" class="panel">
-        <h3 id="auth-title" data-i18n="auth_title_login">登录以太</h3>
-        <input type="text" id="auth-user" placeholder="唯一的以太坐标 (账号名)" data-i18n-ph="auth_user_ph" maxlength="20" oninput="triggerGlitch(this)">
-        <input type="password" id="auth-pass" placeholder="密码 (请勿使用真实密码!)" data-i18n-ph="auth_pass_ph" maxlength="20" oninput="triggerGlitch(this)">
-        <div id="register-avatar-row" style="display:none; margin-bottom:12px;">
-            <label style="font-size:12px; color:#aaa; display:block; margin-bottom:5px;" data-i18n="auth_avatar">上传头像 (可选):</label>
-            <input type="file" id="auth-avatar" accept="image/*" style="border:none; padding:0;">
-        </div>
-        <button onclick="submitAuth()" id="auth-submit-btn" data-i18n="btn_login">登录</button>
-        <button onclick="togglePanel('auth-panel')" data-i18n="btn_close">关闭</button>
-        <div style="margin-top:10px; font-size:12px; cursor:pointer; text-decoration:underline;" onclick="switchAuthMode()">
-            <span id="auth-switch-text" data-i18n="switch_to_reg">没有账号？去注册</span>
-        </div>
-        <button class="close-panel-btn" onclick="goHome()" data-i18n="btn_back_list">[ 返回帖子列表 ]</button>
-    </div>
-
-    <div id="profile-panel" class="panel">
-        <h3 data-i18n="profile_title">[ 我的以太坐标 ]</h3>
-        <div style="display:flex; align-items:center; gap:20px; margin-bottom:20px;">
-            <div id="profile-avatar-container" onclick="document.getElementById('update-avatar-input').click()"></div>
-            <div>
-                <div id="profile-name" style="font-size:18px; font-weight:bold; color:#fff; font-family:'Shippori Mincho B1',serif;"></div>
-                <div id="profile-count" style="font-size:12px; color:#888; margin-top:5px;"></div>
-            </div>
-        </div>
-        <button onclick="logout()" style="border-color:#ff9999; color:#ff9999;" data-i18n="btn_logout">退出登录</button>
-        <button onclick="togglePanel('profile-panel')" data-i18n="btn_close">关闭主页</button>
-        <div id="my-posts-container" style="margin-top:20px; border-top:1px dashed #444; padding-top:15px;"></div>
-        <button class="close-panel-btn" onclick="goHome()" data-i18n="btn_back_list">[ 返回帖子列表 ]</button>
-    </div>
-
-    <div id="admin-panel" class="panel">
-        <h3 data-i18n="admin_title">[ 以太管理者 ]</h3>
-        <div id="admin-login-view">
-            <input type="password" id="admin-password" placeholder="管理员密码" data-i18n-ph="admin_pwd_ph" oninput="triggerGlitch(this)">
-            <button onclick="adminLogin()" data-i18n="btn_verify">验证身份</button>
-            <button onclick="togglePanel('admin-panel')" data-i18n="btn_close">关闭</button>
-            <div id="admin-login-msg" style="color:#ff9999; font-size:12px; margin-top:8px;"></div>
-        </div>
-        <div id="admin-console-view" style="display:none;">
-            <textarea id="admin-announce-input" rows="2" placeholder="发布全站公告..." data-i18n-ph="admin_announce_ph" oninput="triggerGlitch(this)"></textarea>
-            <button onclick="saveAnnouncement()" data-i18n="btn_save">保存公告</button>
-            <div style="margin-top:15px; border-top:1px dashed #444; padding-top:15px;">
-                <label style="font-size:12px; color:#aaa; display:block; margin-bottom:5px;" data-i18n="admin_bg_label">设置全站背景图:</label>
-                <input type="file" id="admin-bg-input" accept="image/*">
-                <button onclick="changeBackground()" data-i18n="btn_apply">应用背景</button>
-                <button onclick="clearBackground()" data-i18n="btn_clear">清除背景</button>
-            </div>
-            <div style="margin-top:15px; border-top:1px dashed #444; padding-top:15px;">
-                <button onclick="wipeData()" style="color:#ff9999;" data-i18n="btn_wipe">⚠ 摧毁所有帖子</button>
-                <button onclick="adminLogout()" data-i18n="btn_admin_logout">退出管理员</button>
-            </div>
-        </div>
-        <button class="close-panel-btn" onclick="goHome()" data-i18n="btn_back_list">[ 返回帖子列表 ]</button>
-    </div>
-
-    <div id="post-form-wrapper" class="panel">
-        <h3 data-i18n="form_title">[ 向以太发送信号 ]</h3>
-        <input type="text" id="post-title" placeholder="TITLE (标题)" data-i18n-ph="form_title_ph" maxlength="50" oninput="triggerGlitch(this)">
-        <textarea id="post-message" rows="4" placeholder="MESSAGE (正文)" data-i18n-ph="form_msg_ph" maxlength="2000" oninput="triggerGlitch(this)"></textarea>
-        <div id="image-upload-row" style="display:none; margin-bottom:12px;">
-            <label style="font-size:12px; color:#aaa; display:block; margin-bottom:5px;" data-i18n="form_img_label">附带图片 (仅管理员):</label>
-            <input type="file" id="post-image" accept="image/*" style="border:none; padding:0;">
-        </div>
-        <div class="system-notice" data-i18n="form_notice">* SYSTEM NOTICE: 发布即表示你同意将本信号的所有权永久移交至本站。</div>
-        <button onclick="submitPost()" id="submit-post-btn" data-i18n="btn_send">[ 发送至以太 ]</button>
-        <button onclick="togglePanel('post-form-wrapper')" data-i18n="btn_close">关闭</button>
-        <button class="close-panel-btn" onclick="goHome()" data-i18n="btn_back_list">[ 返回帖子列表 ]</button>
-    </div>
-
-    <!-- ================= 视图区 ================= -->
-    <div id="search-container" style="display:flex;">
-        <input type="text" id="search-input" placeholder="搜索..." data-i18n-ph="search_ph" oninput="debouncedSearch()">
-    </div>
-
-    <div id="post-detail-view">
-        <div class="back-btn" onclick="closeDetail()" data-i18n="btn_back">[ < 返回列表 ]</div>
-        <div id="detail-content-container"></div>
-    </div>
-
-    <div id="list-view" style="display:block;">
-        <div id="posts-container">
-            <div class="loading-text">正在连接以太...</div>
-        </div>
-        <div class="pagination" id="pagination-controls" style="display:none;">
-            <button onclick="changePage(-1)" id="prev-btn" data-i18n="page_prev">上一页</button>
-            <span id="page-indicator">1 / 1</span>
-            <button onclick="changePage(1)" id="next-btn" data-i18n="page_next">下一页</button>
-        </div>
-    </div>
-
-    <input type="file" id="update-avatar-input" accept="image/*" style="display:none;" onchange="updateAvatar(this)">
 </div>
 
 <script>
@@ -316,6 +323,9 @@ const DB_URL = "https://lily-bbs-50be4-default-rtdb.firebaseio.com";
 const ADMIN_PWD = "n4mi33yaku20090313"; 
 const ADMIN_LIST = ["N4mi33yaku", "無聲 悲鳴"]; 
 const BAD_WORDS = ["傻逼", "妈的", "操你", "草泥马", "去死", "fuck", "shit"];
+
+// 小说文件的路径 (和你 GitHub 仓库里的文件名完全一致)
+const NOVEL_FILE_URL = "./novel.txt.epub"; 
 /* ========================================== */
 
 let currentUser = JSON.parse(localStorage.getItem('lily_user')) || null;
@@ -331,99 +341,24 @@ let viewingPostId = null;
 let hasAnnouncement = false;
 let typeTimer = null;
 let searchTimer = null;
-let activeCtxPostId = null; 
+let novelRawText = null; // 存储读取的小说原始文本
+let novelChapters = [];  // 存储解析后的章节列表
 
 let clientId = localStorage.getItem('lily_client_id');
 if (!clientId) {
-  clientId = Math.random().toString(36).slice(2);
+  clientId = Math.random().toString(36).substring(2);
   localStorage.setItem('lily_client_id', clientId);
 }
 
-let currentLang = localStorage.getItem('lily_lang') || 'zh-CN';
+let currentLang = localStorage.getItem('lily_lang') || 'ja';
 const i18n = {
-    'zh-CN': {
-        nav_update: "更新", nav_random: "随机", nav_guest: "信号: 访客", nav_user: "坐标: ",
-        btn_msg: "留言", menu_settings: "设定", menu_auth: "登录 / 注册", menu_profile: "我的主页", menu_admin: "以太管理者",
-        notice_title: "[ 站长公告 ]", search_ph: "搜索以太记忆...",
-        auth_title_login: "登录以太", auth_title_reg: "创建以太坐标",
-        auth_user_ph: "唯一的以太坐标 (账号名)", auth_pass_ph: "密码 (请勿使用真实密码!)",
-        auth_avatar: "上传头像 (可选):", btn_login: "登录", btn_reg: "注册并登录", btn_close: "关闭",
-        switch_to_reg: "没有账号？去注册", switch_to_login: "已有账号？去登录",
-        profile_title: "[ 我的以太坐标 ]", btn_logout: "退出登录", profile_count_1: "共发布 ", profile_count_2: " 条信号",
-        admin_title: "[ 以太管理者 ]", admin_pwd_ph: "管理员密码", btn_verify: "验证身份",
-        admin_announce_ph: "发布全站公告...", btn_save: "保存公告",
-        admin_bg_label: "设置全站背景图:", btn_apply: "应用背景", btn_clear: "清除背景",
-        btn_wipe: "⚠ 摧毁所有帖子", btn_admin_logout: "退出管理员",
-        form_title: "[ 向以太发送信号 ]", form_title_ph: "TITLE (标题)", form_msg_ph: "MESSAGE (正文)",
-        form_img_label: "附带图片 (仅管理员):", form_notice: "* SYSTEM NOTICE: 发布即表示你同意将本信号的所有权永久移交至本站。",
-        btn_send: "[ 发送至以太 ]", page_prev: "上一页", page_next: "下一页", btn_back: "[ < 返回列表 ]",
-        btn_back_list: "[ 返回帖子列表 ]", 
-        loading: "正在连接以太...", no_signal: "[ 这里没有任何信号 ]", reply_btn: "回复", del_btn: "✕ 摧毁", del_reply: "×删除回复",
-        read_more: "[ 展开阅读全文 ]", locked_msg: "该信号已被锁定，无法回复。"
-    },
-    'zh-TW': {
-        nav_update: "更新", nav_random: "隨機", nav_guest: "信號: 訪客", nav_user: "座標: ",
-        btn_msg: "留言", menu_settings: "設定", menu_auth: "登入 / 註冊", menu_profile: "我的主頁", menu_admin: "以太管理者",
-        notice_title: "[ 站長公告 ]", search_ph: "搜尋以太記憶...",
-        auth_title_login: "登入以太", auth_title_reg: "創建以太座標",
-        auth_user_ph: "唯一的以太座標 (帳號名)", auth_pass_ph: "密碼 (請勿使用真實密碼!)",
-        auth_avatar: "上傳頭像 (可選):", btn_login: "登入", btn_reg: "註冊並登入", btn_close: "關閉",
-        switch_to_reg: "沒有帳號？去註冊", switch_to_login: "已有帳號？去登入",
-        profile_title: "[ 我的以太座標 ]", btn_logout: "登出", profile_count_1: "共發布 ", profile_count_2: " 條信號",
-        admin_title: "[ 以太管理者 ]", admin_pwd_ph: "管理員密碼", btn_verify: "驗證身份",
-        admin_announce_ph: "發布全站公告...", btn_save: "保存公告",
-        admin_bg_label: "設置全站背景圖:", btn_apply: "應用背景", btn_clear: "清除背景",
-        btn_wipe: "⚠ 摧毀所有帖子", btn_admin_logout: "退出管理員",
-        form_title: "[ 向以太發送信號 ]", form_title_ph: "TITLE (標題)", form_msg_ph: "MESSAGE (正文)",
-        form_img_label: "附帶圖片 (僅管理員):", form_notice: "* SYSTEM NOTICE: 發布即表示你同意將本信號的所有權永久移交至本站。",
-        btn_send: "[ 發送至以太 ]", page_prev: "上一頁", page_next: "下一頁", btn_back: "[ < 返回列表 ]",
-        btn_back_list: "[ 返回帖子列表 ]",
-        loading: "正在連接以太...", no_signal: "[ 這裡沒有任何信號 ]", reply_btn: "回覆", del_btn: "✕ 摧毀", del_reply: "×刪除回覆",
-        read_more: "[ 展開閱讀全文 ]", locked_msg: "該信號已被鎖定，無法回覆。"
-    },
-    'ja': {
-        nav_update: "更新", nav_random: "ランダム", nav_guest: "信号: ゲスト", nav_user: "座標: ",
-        btn_msg: "メッセージ", menu_settings: "設定", menu_auth: "ログイン / 登録", menu_profile: "マイページ", menu_admin: "管理者",
-        notice_title: "[ 管理者からのお知らせ ]", search_ph: "エーテルの記憶を検索...",
-        auth_title_login: "ログイン", auth_title_reg: "アカウント作成",
-        auth_user_ph: "ユニークなID (アカウント名)", auth_pass_ph: "パスワード (本物は使わないで!)",
-        auth_avatar: "アイコン (任意):", btn_login: "ログイン", btn_reg: "登録してログイン", btn_close: "閉じる",
-        switch_to_reg: "アカウントがない？新規登録", switch_to_login: "アカウントをお持ち？ログイン",
-        profile_title: "[ マイページ ]", btn_logout: "ログアウト", profile_count_1: "投稿数: ", profile_count_2: " 件",
-        admin_title: "[ 管理者 ]", admin_pwd_ph: "パスワード", btn_verify: "認証",
-        admin_announce_ph: "全体アナウンス...", btn_save: "保存",
-        admin_bg_label: "背景画像:", btn_apply: "適用", btn_clear: "クリア",
-        btn_wipe: "⚠ 全データ削除", btn_admin_logout: "管理者ログアウト",
-        form_title: "[ エーテルへ送信 ]", form_title_ph: "TITLE (タイトル)", form_msg_ph: "MESSAGE (本文)",
-        form_img_label: "画像 (管理者のみ):", form_notice: "* SYSTEM NOTICE: 送信すると、この信号の所有権は永久にサイトに譲渡されます。",
-        btn_send: "[ エーテルへ送信 ]", page_prev: "前へ", page_next: "次へ", btn_back: "[ < 戻る ]",
-        btn_back_list: "[ 投稿一覧へ戻る ]",
-        loading: "接続中...", no_signal: "[ 信号がありません ]", reply_btn: "返信", del_btn: "✕ 削除", del_reply: "×返信削除",
-        read_more: "[ 全文を読む ]", locked_msg: "この信号はロックされています。"
-    },
-    'en': {
-        nav_update: "Reload", nav_random: "Random", nav_guest: "Signal: Guest", nav_user: "Coord: ",
-        btn_msg: "Message", menu_settings: "Settings", menu_auth: "Login / Register", menu_profile: "My Profile", menu_admin: "Admin",
-        notice_title: "[ Notice ]", search_ph: "Search ether memories...",
-        auth_title_login: "Login to Ether", auth_title_reg: "Create Coord",
-        auth_user_ph: "Unique Coord (Username)", auth_pass_ph: "Password (No real ones!)",
-        auth_avatar: "Avatar (Optional):", btn_login: "Login", btn_reg: "Register & Login", btn_close: "Close",
-        switch_to_reg: "No account? Register", switch_to_login: "Have an account? Login",
-        profile_title: "[ My Ether Coord ]", btn_logout: "Logout", profile_count_1: "Total Signals: ", profile_count_2: "",
-        admin_title: "[ Admin ]", admin_pwd_ph: "Admin Password", btn_verify: "Verify",
-        admin_announce_ph: "Global Notice...", btn_save: "Save",
-        admin_bg_label: "Background:", btn_apply: "Apply", btn_clear: "Clear",
-        btn_wipe: "⚠ Wipe All Data", btn_admin_logout: "Exit Admin",
-        form_title: "[ Send to Ether ]", form_title_ph: "TITLE", form_msg_ph: "MESSAGE",
-        form_img_label: "Image (Admin only):", form_notice: "* SYSTEM NOTICE: By publishing, you agree to transfer all ownership to this site.",
-        btn_send: "[ Send ]", page_prev: "Prev", page_next: "Next", btn_back: "[ < Back ]",
-        btn_back_list: "[ Back to List ]",
-        loading: "Connecting...", no_signal: "[ No Signal ]", reply_btn: "Reply", del_btn: "✕ Delete", del_reply: "×Del Reply",
-        read_more: "[ Read More ]", locked_msg: "This signal is locked."
-    }
+    'zh-CN': { nav_update: "更新", nav_random: "随机", nav_guest: "信号: 访客", nav_user: "坐标: ", btn_msg: "留言", menu_settings: "设定", menu_auth: "登录 / 注册", menu_profile: "我的主页", menu_admin: "以太管理者", notice_title: "[ 站长公告 ]", search_ph: "搜索以太记忆...", auth_title_login: "登录以太", auth_title_reg: "创建以太坐标", auth_user_ph: "唯一的以太坐标 (账号名)", auth_pass_ph: "密码 (请勿使用真实密码!)", auth_avatar: "上传头像 (可选):", btn_login: "登录", btn_reg: "注册并登录", btn_close: "关闭", switch_to_reg: "没有账号？去注册", switch_to_login: "已有账号？去登录", profile_title: "[ 我的以太坐标 ]", btn_logout: "退出登录", profile_count_1: "共发布 ", profile_count_2: " 条信号", admin_title: "[ 以太管理者 ]", admin_pwd_ph: "管理员密码", btn_verify: "验证身份", admin_announce_ph: "发布全站公告...", btn_save: "保存公告", admin_bg_label: "设置全站背景图:", btn_apply: "应用背景", btn_clear: "清除背景", btn_wipe: "⚠ 摧毁所有帖子", btn_admin_logout: "退出管理员", form_title: "[ 向以太发送信号 ]", form_title_ph: "TITLE (标题)", form_msg_ph: "MESSAGE (正文)", form_img_label: "附带图片 (仅管理员):", form_notice: "* SYSTEM NOTICE: 发布即表示你同意将本信号的所有权永久移交至本站。", btn_send: "[ 发送至以太 ]", page_prev: "上一页", page_next: "下一页", btn_back: "[ < 返回列表 ]", btn_back_list: "[ 返回帖子列表 ]", no_signal: "[ 这里没有任何信号 ]", reply_btn: "回复", del_btn: "✕ 摧毁", del_reply: "×删除回复", read_more: "[ 展开阅读全文 ]", locked_msg: "该信号已被锁定，无法回复。", ctx_pin: "置顶", ctx_lock: "锁定", ctx_ban: "禁言", ctx_delete: "删除" },
+    'zh-TW': { nav_update: "更新", nav_random: "隨機", nav_guest: "信號: 訪客", nav_user: "座標: ", btn_msg: "留言", menu_settings: "設定", menu_auth: "登入 / 註冊", menu_profile: "我的主頁", menu_admin: "以太管理者", notice_title: "[ 站長公告 ]", search_ph: "搜尋以太記憶...", auth_title_login: "登入以太", auth_title_reg: "創建以太座標", auth_user_ph: "唯一的以太座標 (帳號名)", auth_pass_ph: "密碼 (請勿使用真實密碼!)", auth_avatar: "上傳頭像 (可選):", btn_login: "登入", btn_reg: "註冊並登入", btn_close: "關閉", switch_to_reg: "沒有帳號？去註冊", switch_to_login: "已有帳號？去登入", profile_title: "[ 我的以太座標 ]", btn_logout: "登出", profile_count_1: "共發布 ", profile_count_2: " 條信號", admin_title: "[ 以太管理者 ]", admin_pwd_ph: "管理員密碼", btn_verify: "驗證身份", admin_announce_ph: "發布全站公告...", btn_save: "保存公告", admin_bg_label: "設置全站背景圖:", btn_apply: "應用背景", btn_clear: "清除背景", btn_wipe: "⚠ 摧毀所有帖子", btn_admin_logout: "退出管理員", form_title: "[ 向以太發送信號 ]", form_title_ph: "TITLE (標題)", form_msg_ph: "MESSAGE (正文)", form_img_label: "附帶圖片 (僅管理員):", form_notice: "* SYSTEM NOTICE: 發布即表示你同意將本信號的所有權永久移交至本站。", btn_send: "[ 發送至以太 ]", page_prev: "上一頁", page_next: "下一頁", btn_back: "[ < 返回列表 ]", btn_back_list: "[ 返回帖子列表 ]", no_signal: "[ 這裡沒有任何信號 ]", reply_btn: "回覆", del_btn: "✕ 摧毀", del_reply: "×刪除回覆", read_more: "[ 展開閱讀全文 ]", locked_msg: "該信號已被鎖定，無法回覆。", ctx_pin: "置頂", ctx_lock: "鎖定", ctx_ban: "禁言", ctx_delete: "刪除" },
+    'ja': { nav_update: "更新", nav_random: "ランダム", nav_guest: "信号: ゲスト", nav_user: "座標: ", btn_msg: "メッセージ", menu_settings: "設定", menu_auth: "ログイン / 登録", menu_profile: "マイページ", menu_admin: "管理者", notice_title: "[ 管理者からのお知らせ ]", search_ph: "エーテルの記憶を検索...", auth_title_login: "ログイン", auth_title_reg: "アカウント作成", auth_user_ph: "ユニークなID (アカウント名)", auth_pass_ph: "パスワード (本物は使わないで!)", auth_avatar: "アイコン (任意):", btn_login: "ログイン", btn_reg: "登録してログイン", btn_close: "閉じる", switch_to_reg: "アカウントがない？新規登録", switch_to_login: "アカウントをお持ち？ログイン", profile_title: "[ マイページ ]", btn_logout: "ログアウト", profile_count_1: "投稿数: ", profile_count_2: " 件", admin_title: "[ 管理者 ]", admin_pwd_ph: "パスワード", btn_verify: "認証", admin_announce_ph: "全体アナウンス...", btn_save: "保存", admin_bg_label: "背景画像:", btn_apply: "適用", btn_clear: "クリア", btn_wipe: "⚠ 全データ削除", btn_admin_logout: "管理者ログアウト", form_title: "[ エーテルへ送信 ]", form_title_ph: "TITLE (タイトル)", form_msg_ph: "MESSAGE (本文)", form_img_label: "画像 (管理者のみ):", form_notice: "* SYSTEM NOTICE: 送信すると、この信号の所有権は永久にサイトに譲渡されます。", btn_send: "[ エーテルへ送信 ]", page_prev: "前へ", page_next: "次へ", btn_back: "[ < 戻る ]", btn_back_list: "[ 投稿一覧へ戻る ]", no_signal: "[ 信号がありません ]", reply_btn: "返信", del_btn: "✕ 削除", del_reply: "×返信削除", read_more: "[ 全文を読む ]", locked_msg: "この信号はロックされています。", ctx_pin: "固定", ctx_lock: "ロック", ctx_ban: "ミュート", ctx_delete: "削除" },
+    'en': { nav_update: "Reload", nav_random: "Random", nav_guest: "Signal: Guest", nav_user: "Coord: ", btn_msg: "Message", menu_settings: "Settings", menu_auth: "Login / Register", menu_profile: "My Profile", menu_admin: "Admin", notice_title: "[ Notice ]", search_ph: "Search ether memories...", auth_title_login: "Login to Ether", auth_title_reg: "Create Coord", auth_user_ph: "Unique Coord (Username)", auth_pass_ph: "Password (No real ones!)", auth_avatar: "Avatar (Optional):", btn_login: "Login", btn_reg: "Register & Login", btn_close: "Close", switch_to_reg: "No account? Register", switch_to_login: "Have an account? Login", profile_title: "[ My Ether Coord ]", btn_logout: "Logout", profile_count_1: "Total Signals: ", profile_count_2: "", admin_title: "[ Admin ]", admin_pwd_ph: "Admin Password", btn_verify: "Verify", admin_announce_ph: "Global Notice...", btn_save: "Save", admin_bg_label: "Background:", btn_apply: "Apply", btn_clear: "Clear", btn_wipe: "⚠ Wipe All Data", btn_admin_logout: "Exit Admin", form_title: "[ Send to Ether ]", form_title_ph: "TITLE", form_msg_ph: "MESSAGE", form_img_label: "Image (Admin only):", form_notice: "* SYSTEM NOTICE: By publishing, you agree to transfer all ownership to this site.", btn_send: "[ Send ]", page_prev: "Prev", page_next: "Next", btn_back: "[ < Back ]", btn_back_list: "[ Back to List ]", no_signal: "[ No Signal ]", reply_btn: "Reply", del_btn: "✕ Delete", del_reply: "×Del Reply", read_more: "[ Read More ]", locked_msg: "This signal is locked.", ctx_pin: "Pin", ctx_lock: "Lock", ctx_ban: "Ban", ctx_delete: "Delete" }
 };
 
-/* ---------- 核心工具：密码加密 ---------- */
+/* ---------- 核心工具：加密 & 音效 & 繁简 ---------- */
 async function hashPassword(password) {
     const msgBuffer = new TextEncoder().encode(password);
     const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
@@ -431,31 +366,49 @@ async function hashPassword(password) {
     return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-/* ---------- 打字特效 (Glitch) ---------- */
-function triggerGlitch(el) {
-    if(!el.value) return;
-    el.classList.add('typing-glitch');
-    clearTimeout(el.glitchTimer);
-    el.glitchTimer = setTimeout(() => {
-        el.classList.remove('typing-glitch');
-    }, 100);
+// 🎹 键盘敲击音效
+let audioCtx;
+function playKeySound() {
+    if (!audioCtx) {
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { return; }
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(600 + Math.random() * 200, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.05);
+    gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.05);
 }
 
-/* ---------- 语言与系统初始化 ---------- */
+// 简易繁简转换 (用于小说)
+const s2t = { "这": "這", "们": "們", "个": "個", "来": "來", "到": "到", "说": "說", "话": "話", "爱": "愛", "恋": "戀", "猫": "貓", "网": "網", "络": "絡", "电": "電", "脑": "腦", "发": "發", "贴": "貼", "记": "記", "忆": "憶", "时": "時", "间": "間", "无": "無", "法": "法", "飞": "飛", "翔": "翔", "饱": "飽", "和": "和", "饱": "飽", "声": "聲", "音": "音", "响": "響", "绝": "絕", "望": "望", "希": "希", "望": "望", "红": "紅", "蓝": "藍", "色": "色", "伤": "傷", "害": "害", "疼": "疼", "痛": "痛", "忧": "憂", "郁": "鬱", "阴": "陰", "暗": "暗", "真": "真", "实": "實", "虚": "虛", "伪": "偽", "恶": "惡", "意": "意", "杀": "殺", "死": "死", "尸": "屍", "体": "體", "灵": "靈", "魂": "魂", "梦": "夢", "境": "境", "现": "現", "实": "實" };
+function toTraditional(text) {
+    if (currentLang !== 'zh-TW') return text;
+    return text.split('').map(c => s2t[c] || c).join('');
+}
+
+/* ---------- 语言与 UI ---------- */
 function cycleLang() {
-    const langs = ['zh-CN', 'zh-TW', 'ja', 'en'];
+    const langs = ['ja', 'zh-TW', 'zh-CN', 'en'];
     let idx = langs.indexOf(currentLang);
     currentLang = langs[(idx + 1) % langs.length];
     localStorage.setItem('lily_lang', currentLang);
-    
     const names = { 'zh-CN': '简体中文', 'zh-TW': '繁體中文', 'ja': '日本語', 'en': 'English' };
     document.getElementById('lang-btn').innerText = names[currentLang];
+    
+    document.documentElement.lang = currentLang === 'zh-TW' ? 'zh-TW' : (currentLang === 'ja' ? 'ja' : currentLang);
     applyLang();
-    renderMainView(); 
+    renderList(); 
 }
 
 function applyLang() {
-    const dict = i18n[currentLang] || i18n['zh-CN'];
+    const dict = i18n[currentLang] || i18n['ja'];
     document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         if (dict[key]) el.innerText = dict[key];
@@ -498,11 +451,8 @@ function containsBadWord(text) {
   return BAD_WORDS.some(w => text.toLowerCase().includes(w.toLowerCase()));
 }
 
-function isSuperAdmin(username) {
-    return ADMIN_LIST.includes(username);
-}
+function isSuperAdmin(username) { return ADMIN_LIST.includes(username); }
 
-/* ---------- 视图与 UI 控制 ---------- */
 function toggleGear() {
   const menu = document.getElementById('gear-menu');
   menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
@@ -512,6 +462,7 @@ document.addEventListener('click', e => {
   if (!e.target.closest('.nav-right')) menu.style.display = 'none';
 });
 
+/* ---------- 视图控制 ---------- */
 function goHome() {
   activePanelId = null;
   viewingPostId = null;
@@ -524,14 +475,11 @@ function goHome() {
   document.getElementById('list-view').style.display = 'block';
   document.getElementById('post-detail-view').style.display = 'none';
   
-  if (hasAnnouncement) {
-      document.getElementById('announcement-board').style.display = 'block';
-  } else {
-      document.getElementById('announcement-board').style.display = 'none';
-  }
+  if (hasAnnouncement) document.getElementById('announcement-board').style.display = 'block';
+  else document.getElementById('announcement-board').style.display = 'none';
   
-  renderMainView(); 
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  renderList(); 
+  if(window.innerWidth < 700) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function manualRefresh() {
@@ -561,9 +509,15 @@ function togglePanel(targetId) {
   }
 }
 
+function closeDetail() {
+  viewingPostId = null;
+  if(typeTimer) clearTimeout(typeTimer);
+  document.getElementById('post-detail-view').style.display = 'none';
+  renderMainView();
+}
+
 function renderMainView() {
   if (activePanelId) return; 
-  
   if (viewingPostId) {
     document.getElementById('post-detail-view').style.display = 'block';
     document.getElementById('search-container').style.display = 'none';
@@ -576,16 +530,6 @@ function renderMainView() {
     if (hasAnnouncement) document.getElementById('announcement-board').style.display = 'block';
     renderList();
   }
-}
-
-/* ---------- 搜索防抖 ---------- */
-function debouncedSearch() {
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => {
-        currentSearchTerm = document.getElementById('search-input').value.trim().toLowerCase();
-        currentPage = 1;
-        renderMainView();
-    }, 500); // 停止打字 500ms 后才执行搜索
 }
 
 /* ---------- 登录/注册/头像 ---------- */
@@ -608,7 +552,7 @@ async function submitAuth() {
 
   btn.disabled = true;
   const originalText = btn.innerText;
-  btn.innerText = "处理中...";
+  btn.innerText = "...";
 
   try {
     const res = await fetch(`${DB_URL}/users/${encodeURIComponent(user)}.json`);
@@ -616,59 +560,40 @@ async function submitAuth() {
     const hashedPass = await hashPassword(pass);
 
     if (isRegisterMode) {
-      if (existing) {
-          btn.disabled = false; btn.innerText = originalText;
-          return alert('该以太坐标已被占用');
-      }
+      if (existing) { btn.disabled = false; btn.innerText = originalText; return alert('该以太坐标已被占用'); }
       let avatar = ""; 
       const fileInput = document.getElementById('auth-avatar');
       if (fileInput.files.length) avatar = await compressImage(fileInput.files[0], 100, 0.6);
       
       await fetch(`${DB_URL}/users/${encodeURIComponent(user)}.json`, {
-        method: 'PUT', body: JSON.stringify({ password: hashedPass, avatar, banned: false })
+        method: 'PUT', body: JSON.stringify({ password: hashedPass, avatar, banned: false, bio: "" })
       });
       alert('注册成功，已自动登录');
       loginSuccess(user, avatar);
     } else {
-      if (!existing || (existing.password !== hashedPass && existing.password !== pass)) {
-        btn.disabled = false; btn.innerText = originalText;
-        return alert('账号不存在或密码错误');
-      }
-      
-      if (existing.banned) {
-        btn.disabled = false; btn.innerText = originalText;
-        return alert('你的灵魂已被流放至以太之外（已被禁言）。');
-      }
+      if (!existing || (existing.password !== hashedPass && existing.password !== pass)) { btn.disabled = false; btn.innerText = originalText; return alert('账号不存在或密码错误'); }
+      if (existing.banned) { btn.disabled = false; btn.innerText = originalText; return alert('你的灵魂已被流放至以太之外（已被禁言）。'); }
 
       if (existing.password === pass && existing.password !== hashedPass) {
-        await fetch(`${DB_URL}/users/${encodeURIComponent(user)}.json`, {
-          method: 'PATCH', body: JSON.stringify({ password: hashedPass })
-        });
+        await fetch(`${DB_URL}/users/${encodeURIComponent(user)}.json`, { method: 'PATCH', body: JSON.stringify({ password: hashedPass }) });
       }
-      
       alert('登录成功');
       loginSuccess(user, existing.avatar);
     }
-  } catch (e) { 
-      alert('网络错误: ' + e.message); 
-  } finally {
-      btn.disabled = false; 
-      btn.innerText = originalText;
-  }
+  } catch (e) { alert('网络错误: ' + e.message); } finally { btn.disabled = false; btn.innerText = originalText; }
 }
 
 function loginSuccess(user, avatar) {
   currentUser = { username: user, avatar };
   localStorage.setItem('lily_user', JSON.stringify(currentUser));
-  
   isAdmin = isSuperAdmin(user);
   if (isAdmin) {
       document.getElementById('admin-badge').innerText = ' ● ADMIN';
       document.getElementById('image-upload-row').style.display = 'block';
       document.getElementById('admin-login-view').style.display = 'none';
       document.getElementById('admin-console-view').style.display = 'block';
+      document.getElementById('gear-book-btn').style.display = 'block';
   }
-  
   goHome(); 
   updateUserUI();
 }
@@ -681,6 +606,8 @@ function logout() {
   document.getElementById('image-upload-row').style.display = 'none';
   document.getElementById('admin-login-view').style.display = 'block';
   document.getElementById('admin-console-view').style.display = 'none';
+  document.getElementById('gear-book-btn').style.display = 'none';
+  document.getElementById('right-reader-panel').style.display = 'none'; // 关掉阅读器
   updateUserUI();
   goHome(); 
 }
@@ -689,9 +616,7 @@ async function updateAvatar(input) {
   if (!input.files.length || !currentUser) return;
   try {
     const b64 = await compressImage(input.files[0], 100, 0.6);
-    await fetch(`${DB_URL}/users/${encodeURIComponent(currentUser.username)}.json`, {
-      method: 'PATCH', body: JSON.stringify({ avatar: b64 })
-    });
+    await fetch(`${DB_URL}/users/${encodeURIComponent(currentUser.username)}.json`, { method: 'PATCH', body: JSON.stringify({ avatar: b64 }) });
     currentUser.avatar = b64;
     localStorage.setItem('lily_user', JSON.stringify(currentUser));
     openProfile(); 
@@ -719,21 +644,26 @@ function updateUserUI() {
   }
 }
 
-/* ---------- 个人主页 ---------- */
-function openProfile() {
+/* ---------- 个人主页 & 简介 ---------- */
+async function openProfile() {
   if (!currentUser) return;
   
   const avatarContainer = document.getElementById('profile-avatar-container');
-  if (currentUser.avatar) {
-    avatarContainer.innerHTML = `<img src="${currentUser.avatar}" style="width:60px; height:60px; border-radius:50%; border:1px solid #555; object-fit:cover;">`;
-  } else {
-    avatarContainer.innerHTML = `<div class="profile-avatar-text">${currentUser.username.charAt(0).toUpperCase()}</div>`;
-  }
+  avatarContainer.innerHTML = currentUser.avatar 
+    ? `<img src="${currentUser.avatar}" style="width:60px; height:60px; border-radius:50%; object-fit:cover;">`
+    : `<div class="profile-avatar-text">${currentUser.username.charAt(0).toUpperCase()}</div>`;
   
-  let nameHtml = currentUser.username;
-  if (isSuperAdmin(currentUser.username)) nameHtml += '<span class="admin-dot"></span>';
+  let nameHtml = currentUser.username + (isSuperAdmin(currentUser.username) ? '<span class="admin-dot"></span>' : '');
   document.getElementById('profile-name').innerHTML = nameHtml;
   
+  try {
+      const res = await fetch(`${DB_URL}/users/${encodeURIComponent(currentUser.username)}.json`);
+      const userData = await res.json();
+      if (userData && userData.bio) {
+          document.getElementById('profile-bio').innerText = userData.bio;
+      }
+  } catch(e) {}
+
   let myPosts = Object.entries(postsData).map(([id, p]) => ({id, ...p}))
                 .filter(p => p.handle === currentUser.username)
                 .sort((a,b) => b.createdAt - a.createdAt);
@@ -750,18 +680,127 @@ function openProfile() {
       el.className = 'post';
       el.style.marginBottom = '10px';
       el.onclick = () => { togglePanel('profile-panel'); openDetail(post.id); };
-      el.innerHTML = `
-        <div class="post-header" style="margin-bottom:4px;">
-           <span style="color:#fff;">${escapeHTML(post.title)}</span>
-        </div>
-        <div style="font-size:11px; color:#666;">${fmt(post.createdAt)}</div>
-      `;
+      el.innerHTML = `<div class="post-header" style="margin-bottom:4px;"><span style="color:#fff;">${escapeHTML(post.title)}</span></div><div style="font-size:11px; color:#666;">${fmt(post.createdAt)}</div>`;
       listContainer.appendChild(el);
     });
   }
 }
 
-/* ---------- 管理员控制台 ---------- */
+/* ---------- 📖 小说阅读器 (读取 GitHub 上的文件) ---------- */
+function toggleBook() {
+    const panel = document.getElementById('right-reader-panel');
+    if (panel.style.display === 'block') {
+        panel.style.display = 'none';
+    } else {
+        panel.style.display = 'block';
+        showTOC();
+    }
+}
+
+async function loadNovelTOC() {
+    if (novelChapters.length > 0) { showTOC(); return; }
+    
+    const tocDiv = document.getElementById('book-toc');
+    tocDiv.innerHTML = `<div class="toc-item">> 正在从以太中提取记忆...<span class="fake-cursor"></span></div>`;
+    
+    try {
+        const res = await fetch(NOVEL_FILE_URL);
+        if (!res.ok) throw new Error("文件不存在");
+        let text = await res.text();
+        
+        // 很多 epub 其实是压缩包，如果用纯文本读出来是乱码，这里做个简易检测
+        if (text.includes("PK") && text.length < 200) {
+             tocDiv.innerHTML = `<div class="toc-item" style="color:#ff9999;">[ 错误：这是一个未解压的 EPUB 文件 ]</div>`;
+             return;
+        }
+
+        novelRawText = text;
+        
+        // 用正则提取类似 "**第x节：xxx**" 的标题
+        const regex = /\*\*(第\d+节：[^*]+)\*\*/g;
+        let match;
+        novelChapters = [];
+        let lastIndex = 0;
+        
+        while ((match = regex.exec(text)) !== null) {
+            if (lastIndex > 0) {
+                let content = text.substring(lastIndex, match.index).trim();
+                // 清理掉 Markdown 粗体和转义符
+                content = content.replace(/\*\*/g, '').replace(/\\/g, '');
+                novelChapters[novelChapters.length - 1].content = content;
+            }
+            novelChapters.push({ title: match[1].replace(/\\/g, ''), content: "" });
+            lastIndex = regex.lastIndex;
+        }
+        // 最后一章
+        if (lastIndex > 0) {
+            let content = text.substring(lastIndex).trim();
+            content = content.replace(/\*\*/g, '').replace(/\\/g, '');
+            novelChapters[novelChapters.length - 1].content = content;
+        }
+
+        // 如果没找到标准格式，直接按第xx节分割
+        if (novelChapters.length === 0) {
+            tocDiv.innerHTML = `<div class="toc-item">> 未找到章节，直接阅读全文</div>`;
+            novelChapters.push({ title: "全文", content: text });
+        } else {
+            showTOC();
+        }
+    } catch (e) {
+        tocDiv.innerHTML = `<div class="toc-item" style="color:#ff9999;">[ 读取失败，请确保 novel.txt.epub 已上传至仓库 ]</div>`;
+    }
+}
+
+function showTOC() {
+    document.getElementById('book-reader').style.display = 'none';
+    const toc = document.getElementById('book-toc');
+    toc.style.display = 'flex';
+    
+    if (novelChapters.length === 0) {
+        toc.innerHTML = `<div class="toc-item" onclick="loadNovelTOC()">[ 点击读取以太记忆 ]</div>`;
+        return;
+    }
+
+    toc.innerHTML = '';
+    novelChapters.forEach((chapter, index) => {
+        let div = document.createElement('div');
+        div.className = 'toc-item';
+        // 把“第1节：第一章 滑翔(1)”变成更短的显示
+        let shortTitle = chapter.title.replace(/第\d+节：/, '');
+        div.innerText = shortTitle;
+        div.onclick = () => readChapter(index);
+        toc.appendChild(div);
+    });
+}
+
+function readChapter(index) {
+    document.getElementById('book-toc').style.display = 'none';
+    const reader = document.getElementById('book-reader');
+    reader.style.display = 'block';
+    
+    let text = novelChapters[index].content;
+    if (currentLang === 'zh-TW') text = toTraditional(text);
+    
+    const target = document.getElementById('reader-content');
+    target.innerHTML = '';
+    
+    // 打字机效果
+    let i = 0;
+    if(typeTimer) clearTimeout(typeTimer);
+    function type() {
+        if (i < text.length) {
+            target.innerHTML = text.substring(0, i + 1).replace(/\n/g, '<br>') + '<span class="fake-cursor"></span>';
+            i += 3; // 每次多打几个字，不然太慢了
+            typeTimer = setTimeout(type, 15);
+            reader.scrollTop = reader.scrollHeight;
+        } else {
+            target.innerHTML = text.replace(/\n/g, '<br>');
+        }
+    }
+    type();
+}
+
+/* ---------- 管理员操作 ---------- */
 function adminLogin() {
   const pwd = document.getElementById('admin-password').value;
   if (pwd === ADMIN_PWD) {
@@ -770,10 +809,9 @@ function adminLogin() {
     document.getElementById('image-upload-row').style.display = 'block';
     document.getElementById('admin-login-view').style.display = 'none';
     document.getElementById('admin-console-view').style.display = 'block';
+    document.getElementById('gear-book-btn').style.display = 'block';
     goHome();
-  } else {
-    alert('密码错误');
-  }
+  } else { alert('密码错误'); }
 }
 function adminLogout() {
   isAdmin = false;
@@ -784,31 +822,27 @@ function adminLogout() {
   goHome();
 }
 
-/* ---------- 数据请求 ---------- */
+/* ---------- 网络请求 ---------- */
 async function loadData(isManual = false) {
   const container = document.getElementById('posts-container');
   
   if (isManual || Object.keys(postsData).length === 0) {
-      container.innerHTML = "<div class='loading-text'>正在连接以太...</div>";
+      container.innerHTML = `<div class="loading-text">> 正在建立以太连接... <span class="fake-cursor"></span></div>`;
   }
 
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5000); 
-
     const res = await fetch(`${DB_URL}/posts.json?t=${Date.now()}`, { signal: controller.signal });
     clearTimeout(timeoutId);
-
     if (!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
-    postsData = data || {};
+    postsData = await res.json() || {};
     
     renderMainView();
     if (activePanelId === 'profile-panel') openProfile(); 
   } catch (e) { 
-    console.warn("加载失败:", e);
     if(Object.keys(postsData).length === 0) {
-        container.innerHTML = "<div class='error-text'>[ 信号中断，请点击更新重试 ]</div>";
+        container.innerHTML = "<div class='error-text'>[ NO SIGNAL / 信号中断 ]</div>";
     }
   }
 }
@@ -817,17 +851,11 @@ async function loadConfig() {
   try {
     const res = await fetch(`${DB_URL}/config.json?t=${Date.now()}`);
     configData = await res.json() || {};
-    
     if (configData.announcement) {
       hasAnnouncement = true;
       document.getElementById('announcement-text').innerText = configData.announcement;
-      if (!activePanelId && !viewingPostId) {
-        document.getElementById('announcement-board').style.display = 'block';
-      }
-    } else {
-      hasAnnouncement = false;
-      document.getElementById('announcement-board').style.display = 'none';
-    }
+      if (!activePanelId && !viewingPostId) document.getElementById('announcement-board').style.display = 'block';
+    } else { hasAnnouncement = false; document.getElementById('announcement-board').style.display = 'none'; }
 
     if (configData.bgImage) {
       document.getElementById('bg-layer').style.backgroundImage = `url(${configData.bgImage})`;
@@ -837,7 +865,7 @@ async function loadConfig() {
   } catch (e) {}
 }
 
-/* ---------- 发帖 (防抖) ---------- */
+/* ---------- 发帖/点赞/回复 ---------- */
 async function submitPost() {
   if (!currentUser) return alert('请先在设定中登录或注册');
   const btn = document.getElementById('submit-post-btn');
@@ -852,39 +880,28 @@ async function submitPost() {
 
   btn.disabled = true;
   const originalText = btn.innerText;
-  btn.innerText = "正在发送...";
+  btn.innerText = "> 正在上传...";
 
   try {
     let image = null;
     if (isAdmin && fileInput.files.length) image = await compressImage(fileInput.files[0], 800, 0.6);
-
     await fetch(`${DB_URL}/posts.json`, {
       method: 'POST',
-      body: JSON.stringify({
-        handle: currentUser.username, avatar: currentUser.avatar || "",
-        title, content: msg, image, likes: [], replies: [], isPinned: false, isLocked: false, createdAt: Date.now()
-      })
+      body: JSON.stringify({ handle: currentUser.username, avatar: currentUser.avatar || "", title, content: msg, image, likes: [], replies: [], isPinned: false, isLocked: false, createdAt: Date.now() })
     });
     document.getElementById('post-message').value = '';
     document.getElementById('post-image').value = '';
     currentPage = 1;
     manualRefresh(); 
-  } catch (e) { 
-      alert('发送失败，请检查网络'); 
-  } finally {
-      btn.disabled = false;
-      btn.innerText = originalText;
-  }
+  } catch (e) { alert('发送失败，请检查网络'); } finally { btn.disabled = false; btn.innerText = originalText; }
 }
 
-/* ---------- 点赞 (乐观UI：本地秒回) ---------- */
 async function toggleLike(id, event) {
   if(event) event.stopPropagation();
   const post = postsData[id]; if (!post) return;
   let likes = post.likes || [];
   const index = likes.indexOf(clientId);
   
-  // 本地秒回
   if (index > -1) likes.splice(index, 1); else likes.push(clientId);
   post.likes = likes;
   
@@ -892,23 +909,20 @@ async function toggleLike(id, event) {
   else if (activePanelId === 'profile-panel') openProfile();
   else renderMainView(); 
 
-  // 后台异步同步
-  fetch(`${DB_URL}/posts/${id}.json`, { method: 'PATCH', body: JSON.stringify({ likes }) })
-    .catch(e => console.log("点赞同步失败，可能会在下次刷新时回滚"));
+  fetch(`${DB_URL}/posts/${id}.json`, { method: 'PATCH', body: JSON.stringify({ likes }) }).catch(e => console.log(e));
 }
 
 async function addReply(id, event) {
   if(event) event.stopPropagation();
   if (!currentUser) return alert('请先登录');
-  
   const post = postsData[id];
   if (post.isLocked && !isAdmin) return alert(i18n[currentLang].locked_msg);
-
+  
   const text = prompt("回复内容:"); if (!text) return;
   if (!isAdmin && containsBadWord(text)) return alert('包含违规词');
   
   if (!post.replies) post.replies = [];
-  post.replies.push({ id: Math.random().toString(36).slice(2), handle: currentUser.username, content: text, createdAt: Date.now() });
+  post.replies.push({ id: Math.random().toString(36).substring(2), handle: currentUser.username, content: text, createdAt: Date.now() });
   
   await fetch(`${DB_URL}/posts/${id}.json`, { method: 'PATCH', body: JSON.stringify({ replies: post.replies }) });
   loadData();
@@ -924,41 +938,21 @@ async function deleteReply(postId, replyId, event) {
   loadData();
 }
 
-/* ---------- 🚨 幽灵手势 (代码注入版) ---------- */
+/* ---------- 幽灵手势 (长按) ---------- */
 function bindLongPress(el, post) {
     let timer;
-    let startX, startY;
-    
     const start = (e) => {
-        // 忽略点击操作区的长按
         if (e.target.tagName === 'A' || e.target.closest('.post-actions') || e.target.closest('.admin-ctx')) return;
-        
-        const touch = e.touches ? e.touches[0] : e;
-        startX = touch.clientX;
-        startY = touch.clientY;
-        
         timer = setTimeout(() => {
-            // 长按成功，展开该卡片的幽灵菜单
             const ctx = el.querySelector('.admin-ctx');
             if(ctx) {
-                // 先关闭其他所有已打开的
                 document.querySelectorAll('.admin-ctx').forEach(c => c.classList.remove('active'));
                 ctx.classList.add('active');
                 if(navigator.vibrate) navigator.vibrate(50);
             }
         }, 600);
     };
-
-    const cancel = (e) => {
-        clearTimeout(timer);
-        // 检查是否滑动
-        if(e && e.type === 'touchmove') {
-            const touch = e.touches[0];
-            const dx = Math.abs(touch.clientX - startX);
-            const dy = Math.abs(touch.clientY - startY);
-            if(dx > 5 || dy > 5) clearTimeout(timer);
-        }
-    };
+    const cancel = () => clearTimeout(timer);
 
     el.addEventListener('touchstart', start, {passive: true});
     el.addEventListener('touchend', cancel);
@@ -968,23 +962,25 @@ function bindLongPress(el, post) {
     el.addEventListener('mouseleave', cancel);
 }
 
+// 点击空白处关闭幽灵菜单
+document.addEventListener('click', e => {
+    if (!e.target.closest('.admin-ctx')) {
+        document.querySelectorAll('.admin-ctx').forEach(c => c.classList.remove('active'));
+    }
+});
+
 async function execAdminCmd(cmd, postId, event) {
     if(event) event.stopPropagation();
     const post = postsData[postId];
     if (!post) return;
 
-    if (cmd === 'pin') {
-        await fetch(`${DB_URL}/posts/${postId}.json`, { method: 'PATCH', body: JSON.stringify({ isPinned: !post.isPinned }) });
-        loadData();
-    } else if (cmd === 'lock') {
-        await fetch(`${DB_URL}/posts/${postId}.json`, { method: 'PATCH', body: JSON.stringify({ isLocked: !post.isLocked }) });
-        loadData();
-    } else if (cmd === 'ban') {
-        const targetUser = post.handle;
-        if (!confirm(`确定将 ${targetUser} 的灵魂流放至以太之外（禁言）吗？`)) return;
-        await fetch(`${DB_URL}/users/${encodeURIComponent(targetUser)}.json`, { method: 'PATCH', body: JSON.stringify({ banned: true }) });
-        alert(`已禁言 ${targetUser}。`);
-    } else if (cmd === 'delete') {
+    if (cmd === 'pin') { await fetch(`${DB_URL}/posts/${postId}.json`, { method: 'PATCH', body: JSON.stringify({ isPinned: !post.isPinned }) }); loadData(); }
+    else if (cmd === 'lock') { await fetch(`${DB_URL}/posts/${postId}.json`, { method: 'PATCH', body: JSON.stringify({ isLocked: !post.isLocked }) }); loadData(); }
+    else if (cmd === 'ban') { 
+        if (!confirm(`确定禁言 ${post.handle} 吗？`)) return;
+        await fetch(`${DB_URL}/users/${encodeURIComponent(post.handle)}.json`, { method: 'PATCH', body: JSON.stringify({ banned: true }) }); alert('已禁言'); 
+    }
+    else if (cmd === 'delete') { 
         if (!confirm('确定摧毁此信号吗？')) return;
         await fetch(`${DB_URL}/posts/${postId}.json`, { method: 'DELETE' });
         if(viewingPostId === postId) closeDetail();
@@ -992,7 +988,7 @@ async function execAdminCmd(cmd, postId, event) {
     }
 }
 
-/* ---------- 随机以太 ---------- */
+/* ---------- 随机以太 & 详情页 ---------- */
 function randomPost() {
     const keys = Object.keys(postsData);
     if (keys.length === 0) return alert('以太中没有任何记忆。');
@@ -1000,7 +996,6 @@ function randomPost() {
     openDetail(randomId);
 }
 
-/* ---------- 详情页渲染 & 打字机效果 ---------- */
 function openDetail(id) {
   viewingPostId = id;
   activePanelId = null;
@@ -1016,30 +1011,17 @@ function openDetail(id) {
   const post = postsData[id];
   const dict = i18n[currentLang];
   if (!post) {
-      document.getElementById('detail-content-container').innerHTML = `
-          <div class="error-text">[ 信号丢失，该帖子可能已损坏或网络未连通 ]</div>
-          <div style="text-align:center; margin-top:20px;">
-             <button onclick="closeDetail()" class="nav-btn">返回列表</button>
-          </div>
-      `;
+      document.getElementById('detail-content-container').innerHTML = `<div class="error-text">[ 信号丢失 ]</div><div style="text-align:center; margin-top:20px;"><button onclick="closeDetail()" class="nav-btn">返回</button></div>`;
       return;
   }
   
-  let handleHtml = escapeHTML(post.handle);
-  if (isSuperAdmin(post.handle)) handleHtml += '<span class="admin-dot"></span>';
-  
+  let handleHtml = escapeHTML(post.handle) + (isSuperAdmin(post.handle) ? '<span class="admin-dot"></span>' : '');
   const avatarHTML = post.avatar ? `<img src="${post.avatar}" class="post-avatar">` : `<div class="post-avatar-text">${(post.handle || 'A').charAt(0).toUpperCase()}</div>`;
   
-  let badges = '';
-  if (post.isPinned) badges += `<span class="pin-badge">[ 顶 ]</span>`;
-  if (post.isLocked) badges += `<span class="lock-badge">[ 锁 ]</span>`;
+  let badges = (post.isPinned ? `<span class="pin-badge">[ 顶 ]</span>` : '') + (post.isLocked ? `<span class="lock-badge">[ 锁 ]</span>` : '');
 
   let html = `<div class="post" style="cursor:default; padding:20px;">
-      <div class="post-header" style="margin-bottom:15px;">
-          ${avatarHTML}
-          <span>HANDLE: ${handleHtml} ${badges}</span>
-          <span>/ DATE: ${fmt(post.createdAt)}</span>
-      </div>
+      <div class="post-header" style="margin-bottom:15px;">${avatarHTML}<span>HANDLE: ${handleHtml} ${badges}</span><span>/ DATE: ${fmt(post.createdAt)}</span></div>
       <div class="post-title" style="font-size:18px; margin-bottom:15px;">${escapeHTML(post.title)}</div>
       <div class="post-content" style="font-size:14px;" id="typewriter-target"></div>`;
       
@@ -1047,30 +1029,16 @@ function openDetail(id) {
   
   if (post.replies && post.replies.length) {
       post.replies.sort((a,b)=>a.createdAt-b.createdAt).forEach(r => {
-        html += `<div class="reply">
-            <div class="post-header" style="margin-bottom:4px;">> HANDLE: ${r.handle} / DATE: ${fmt(r.createdAt)}</div>
-            <div class="post-content">> ${escapeHTML(r.content)}</div>
-            ${isAdmin ? `<a onclick="deleteReply('${post.id}', '${r.id}', event)" style="font-size:11px; color:#ff9999;">${dict.del_reply}</a>` : ''}
-        </div>`;
+        html += `<div class="reply"><div class="post-header" style="margin-bottom:4px;">> HANDLE: ${r.handle} / DATE: ${fmt(r.createdAt)}</div><div class="post-content">> ${escapeHTML(r.content)}</div>${isAdmin ? `<a onclick="deleteReply('${post.id}', '${r.id}', event)" style="font-size:11px; color:#ff9999;">${dict.del_reply}</a>` : ''}</div>`;
       });
   }
 
   const likes = post.likes || [];
   const isLiked = likes.includes(clientId);
-  
-  let replyHtml = '';
-  if (post.isLocked && !isAdmin) {
-      replyHtml = `<span style="color:#666; font-size:12px; cursor:not-allowed;">${dict.locked_msg}</span>`;
-  } else {
-      replyHtml = `<a onclick="addReply('${post.id}', event)">${dict.reply_btn}</a>`;
-  }
+  let replyHtml = (post.isLocked && !isAdmin) ? `<span style="color:#666; font-size:12px;">${dict.locked_msg}</span>` : `<a onclick="addReply('${post.id}', event)">${dict.reply_btn}</a>`;
 
   html += `<div class="post-actions" style="margin-top:20px; border-top:1px dashed #444; padding-top:15px;">
-      <span class="like-btn ${isLiked ? 'liked':''}" onclick="toggleLike('${post.id}', event)">
-          <span>${isLiked ? '❤' : '♡'}</span> <span>${likes.length}</span>
-      </span>
-      ${replyHtml}
-  </div></div>`;
+      <span class="like-btn ${isLiked ? 'liked':''}" onclick="toggleLike('${post.id}', event)"><span>${isLiked ? '❤' : '♡'}</span> <span>${likes.length}</span></span>${replyHtml}</div></div>`;
 
   document.getElementById('detail-content-container').innerHTML = html;
   window.scrollTo(0,0);
@@ -1081,28 +1049,27 @@ function openDetail(id) {
 function typeWriter(text, i) {
     const target = document.getElementById('typewriter-target');
     if (!target) return;
-    
     if (i < text.length) {
-        target.innerHTML = text.substring(0, i + 1) + '<span class="type-cursor"></span>';
+        target.innerHTML = text.substring(0, i + 1) + '<span class="fake-cursor"></span>';
         i++;
         typeTimer = setTimeout(() => typeWriter(text, i), 15);
-    } else {
-        target.innerHTML = text; 
-    }
+    } else { target.innerHTML = text; }
 }
 
-function closeDetail() {
-  viewingPostId = null;
-  if(typeTimer) clearTimeout(typeTimer);
-  document.getElementById('post-detail-view').style.display = 'none';
-  renderMainView();
+/* ---------- 渲染列表 ---------- */
+function debouncedSearch() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+        currentSearchTerm = document.getElementById('search-input').value.trim().toLowerCase();
+        currentPage = 1;
+        renderMainView();
+    }, 500); 
 }
 
-/* ---------- 主列表渲染 ---------- */
 function changePage(delta) {
   currentPage += delta;
   renderMainView();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if(window.innerWidth < 700) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function renderList() {
@@ -1112,7 +1079,6 @@ function renderList() {
   
   try {
       let allPosts = Object.entries(postsData).map(([id, p]) => ({id, ...p}));
-      
       allPosts.sort((a, b) => {
           if (a.isPinned && !b.isPinned) return -1;
           if (!a.isPinned && b.isPinned) return 1;
@@ -1120,11 +1086,7 @@ function renderList() {
       });
 
       if (currentSearchTerm) {
-        allPosts = allPosts.filter(p => 
-          (p.handle && p.handle.toLowerCase().includes(currentSearchTerm)) ||
-          (p.title && p.title.toLowerCase().includes(currentSearchTerm)) ||
-          (p.content && p.content.toLowerCase().includes(currentSearchTerm))
-        );
+        allPosts = allPosts.filter(p => (p.handle && p.handle.toLowerCase().includes(currentSearchTerm)) || (p.title && p.title.toLowerCase().includes(currentSearchTerm)) || (p.content && p.content.toLowerCase().includes(currentSearchTerm)));
       }
       
       const totalPages = Math.max(1, Math.ceil(allPosts.length / pageSize));
@@ -1138,12 +1100,9 @@ function renderList() {
         document.getElementById('page-indicator').innerText = `${currentPage} / ${totalPages}`;
         document.getElementById('prev-btn').disabled = currentPage === 1;
         document.getElementById('next-btn').disabled = currentPage === totalPages;
-      } else {
-        pagination.style.display = 'none';
-      }
+      } else { pagination.style.display = 'none'; }
 
       container.innerHTML = '';
-      
       if (pagePosts.length === 0) {
         container.innerHTML = `<div style="color:#999; text-align:center; margin-top:20px; padding: 20px 0;">${dict.no_signal}</div>`;
         return;
@@ -1152,75 +1111,41 @@ function renderList() {
       pagePosts.forEach((post, index) => {
         const el = document.createElement('div');
         el.className = 'post';
-        el.onclick = (e) => {
-            // 如果点击了代码注入区，不进入详情
-            if(e.target.closest('.admin-ctx')) return;
-            openDetail(post.id);
-        };
-        
-        // 绑定长按手势
+        el.onclick = (e) => { if(e.target.closest('.admin-ctx')) return; openDetail(post.id); };
         if (isAdmin) bindLongPress(el, post);
 
-        let handleHtml = escapeHTML(post.handle || 'anonymous');
-        if (isSuperAdmin(post.handle)) handleHtml += '<span class="admin-dot"></span>';
-        
+        let handleHtml = escapeHTML(post.handle || 'anonymous') + (isSuperAdmin(post.handle) ? '<span class="admin-dot"></span>' : '');
         const avatarHTML = post.avatar ? `<img src="${post.avatar}" class="post-avatar">` : `<div class="post-avatar-text">${(post.handle || 'A').charAt(0).toUpperCase()}</div>`;
+        let badges = (post.isPinned ? `<span class="pin-badge">[ 顶 ]</span>` : '') + (post.isLocked ? `<span class="lock-badge">[ 锁 ]</span>` : '');
 
-        let badges = '';
-        if (post.isPinned) badges += `<span class="pin-badge">[ 顶 ]</span>`;
-        if (post.isLocked) badges += `<span class="lock-badge">[ 锁 ]</span>`;
-
-        let html = `<div class="post-header">
-            ${avatarHTML}
-            <span>#${allPosts.length - (startIdx + index)}</span>
-            <span>HANDLE: ${handleHtml} ${badges}</span>
-            <span>/ DATE: ${fmt(post.createdAt)}</span>
-        </div>`;
-        
+        let html = `<div class="post-header">${avatarHTML}<span>#${allPosts.length - (startIdx + index)}</span><span>HANDLE: ${handleHtml} ${badges}</span><span>/ DATE: ${fmt(post.createdAt)}</span></div>`;
         html += `<div class="post-title">${escapeHTML(post.title || '無題')}</div>`;
         
         const contentStr = post.content || '';
         const isLong = contentStr.length > 150;
-        html += `<div class="post-content-wrap">
-            <div class="post-content">${escapeHTML(contentStr)}</div>
-            ${isLong ? `<div class="post-fade"></div>` : ''}
-        </div>`;
+        html += `<div class="post-content-wrap"><div class="post-content">${escapeHTML(contentStr)}</div>${isLong ? `<div class="post-fade"></div>` : ''}</div>`;
         if (isLong) html += `<div class="read-more">${dict.read_more}</div>`;
         
         if (post.image) html += `<img src="${post.image}" class="post-image">`;
         
         if (post.replies && post.replies.length) {
-          let repliesToShow = post.replies.slice(-3);
-          repliesToShow.forEach(r => {
-            html += `<div class="reply">
-                <div class="post-header" style="margin-bottom:4px;">> HANDLE: ${escapeHTML(r.handle || 'anonymous')}</div>
-                <div class="post-content">> ${escapeHTML(r.content || '')}</div>
-            </div>`;
+          post.replies.slice(-3).forEach(r => {
+            html += `<div class="reply"><div class="post-header" style="margin-bottom:4px;">> HANDLE: ${escapeHTML(r.handle || 'anonymous')}</div><div class="post-content">> ${escapeHTML(r.content || '')}</div></div>`;
           });
-          if (post.replies.length > 3) {
-            html += `<div style="font-size:11px; color:#777; text-align:right; margin-top:5px;">... ${post.replies.length - 3} 条回复，点击查看</div>`;
-          }
+          if (post.replies.length > 3) html += `<div style="font-size:11px; color:#777; text-align:right; margin-top:5px;">... ${post.replies.length - 3} 条回复</div>`;
         }
 
         const likes = post.likes || [];
         const isLiked = likes.includes(clientId);
-        html += `<div class="post-actions">
-            <span class="like-btn ${isLiked ? 'liked':''}" onclick="toggleLike('${post.id}', event)">
-                <span>${isLiked ? '❤' : '♡'}</span> <span>${likes.length}</span>
-            </span>
-        </div>`;
+        html += `<div class="post-actions"><span class="like-btn ${isLiked ? 'liked':''}" onclick="toggleLike('${post.id}', event)"><span>${isLiked ? '❤' : '♡'}</span> <span>${likes.length}</span></span></div>`;
 
-        // 🚨 注入代码指令区（默认隐藏）
         if (isAdmin) {
-            let banBtn = '';
-            if (!isSuperAdmin(post.handle) && post.handle !== currentUser.username) {
-                banBtn = `<span class="ctx-btn danger" onclick="execAdminCmd('ban', '${post.id}', event)">[ #BAN ]</span>`;
-            }
+            let banBtn = (!isSuperAdmin(post.handle) && post.handle !== currentUser.username) ? `<span class="ctx-btn danger" onclick="execAdminCmd('ban', '${post.id}', event)">[ ${dict.ctx_ban} ]</span>` : '';
             html += `<div class="admin-ctx">
-                <span class="ctx-btn" onclick="execAdminCmd('pin', '${post.id}', event)">[ ${post.isPinned ? '取消置顶' : '#PIN'} ]</span>
-                <span class="ctx-btn" onclick="execAdminCmd('lock', '${post.id}', event)">[ ${post.isLocked ? '解锁' : '#LOCK'} ]</span>
+                <span class="ctx-btn" onclick="execAdminCmd('pin', '${post.id}', event)">[ ${post.isPinned ? dict.ctx_pin+'取消' : dict.ctx_pin} ]</span>
+                <span class="ctx-btn" onclick="execAdminCmd('lock', '${post.id}', event)">[ ${post.isLocked ? dict.ctx_lock+'解锁' : dict.ctx_lock} ]</span>
                 ${banBtn}
-                <span class="ctx-btn danger" onclick="execAdminCmd('delete', '${post.id}', event)">[ #DELETE ]</span>
+                <span class="ctx-btn danger" onclick="execAdminCmd('delete', '${post.id}', event)">[ ${dict.ctx_delete} ]</span>
             </div>`;
         }
 
@@ -1228,8 +1153,7 @@ function renderList() {
         container.appendChild(el);
       });
   } catch (err) {
-      console.error("渲染崩溃:", err);
-      container.innerHTML = "<div class='error-text'>[ 数据格式异常，无法渲染列表 ]</div>";
+      container.innerHTML = "<div class='error-text'>[ 数据异常 ]</div>";
   }
 }
 
@@ -1238,11 +1162,22 @@ function escapeHTML(str) {
   return String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag]));
 }
 
-/* ---------- 启动 ---------- */
+/* ---------- 启动初始化 ---------- */
 window.onload = () => {
   const names = { 'zh-CN': '简体中文', 'zh-TW': '繁體中文', 'ja': '日本語', 'en': 'English' };
   document.getElementById('lang-btn').innerText = names[currentLang];
   applyLang();
+
+  // 绑定键盘打字音效
+  document.querySelectorAll('input[type=text], input[type=password], textarea').forEach(input => {
+      input.addEventListener('input', playKeySound);
+  });
+
+  // 绑定回车发送
+  document.getElementById('post-title').addEventListener('keydown', e => { if(e.key === 'Enter') submitPost(); });
+  document.getElementById('search-input').addEventListener('keydown', e => { if(e.key === 'Enter') { e.preventDefault(); debouncedSearch(); }});
+  document.getElementById('auth-user').addEventListener('keydown', e => { if(e.key === 'Enter') document.getElementById('auth-pass').focus(); });
+  document.getElementById('auth-pass').addEventListener('keydown', e => { if(e.key === 'Enter') submitAuth(); });
 
   if(currentUser && isSuperAdmin(currentUser.username)) {
     isAdmin = true;
@@ -1250,6 +1185,7 @@ window.onload = () => {
     document.getElementById('image-upload-row').style.display = 'block';
     document.getElementById('admin-login-view').style.display = 'none';
     document.getElementById('admin-console-view').style.display = 'block';
+    document.getElementById('gear-book-btn').style.display = 'block';
   }
   
   updateUserUI();
