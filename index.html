@@ -101,18 +101,16 @@
     .post-fade { position: absolute; bottom: 0; left: 0; right: 0; height: 60px; background: linear-gradient(to bottom, transparent, rgba(25,25,25,0.9)); pointer-events: none; }
     .read-more { display:block; font-size:11px; color:#999; text-align:right; margin-top:-5px; margin-bottom:10px; }
     
-    /* === 核心修复：限制图片在列表和详情中的最大高度，保持比例不裁剪 === */
     .post-image { 
         max-width: 100%; 
         max-height: 350px; 
         object-fit: contain; 
         border:1px solid rgba(255,255,255,.2); 
-        margin:10px auto; /* 居中 */
+        margin:10px auto; 
         border-radius:8px; 
         display: block; 
     }
     @media (orientation: landscape) and (min-width: 700px) {
-        /* 横屏时进一步限制图片高度 */
         .post-image { max-height: 200px; }
     }
 
@@ -843,7 +841,6 @@ async function submitPost() {
   btn.disabled = true; const originalText = btn.innerText; btn.innerText = "> 正在上传...";
   try {
     let image = null; 
-    // === 修复：将上传尺寸限制从 800 改为 600，减小图片体积 ===
     if (isAdmin && fileInput.files.length) image = await compressImage(fileInput.files[0], 600, 0.6);
     await fetch(`${DB_URL}/posts.json`, { method: 'POST', body: JSON.stringify({ handle: currentUser.username, avatar: currentUser.avatar || "", title, content: msg, image, likes: [], replies: [], isPinned: false, isLocked: false, createdAt: Date.now() }) });
     document.getElementById('post-message').value = ''; document.getElementById('post-image').value = ''; currentPage = 1; manualRefresh(); 
@@ -859,12 +856,23 @@ async function toggleLike(id, event) {
 }
 
 async function addReply(id, event) {
-  if(event) event.stopPropagation(); if (!currentUser) return alert('请先登录');
-  const post = postsData[id]; if (post.isLocked && !isAdmin) return alert(i18n[currentLang].locked_msg);
-  const text = prompt("回复内容:"); if (!text) return; if (!isAdmin && containsBadWord(text)) return alert('包含违规词');
+  if(event) event.stopPropagation(); 
+  if (!currentUser) return alert('请先登录');
+  const post = postsData[id]; 
+  if (!post) return alert('帖子已丢失');
+  if (post.isLocked && !isAdmin) return alert(i18n[currentLang].locked_msg);
+  
+  // 修复：针对部分手机浏览器拦截 prompt 的情况
+  const text = window.prompt("回复内容:"); 
+  if (text === null || !text.trim()) return; 
+  if (!isAdmin && containsBadWord(text)) return alert('包含违规词');
+  
   if (!post.replies) post.replies = [];
-  post.replies.push({ id: Math.random().toString(36).substring(2), handle: currentUser.username, content: text, createdAt: Date.now() });
-  await fetch(`${DB_URL}/posts/${id}.json`, { method: 'PATCH', body: JSON.stringify({ replies: post.replies }) }); loadData();
+  post.replies.push({ id: Math.random().toString(36).substring(2), handle: currentUser.username, content: text.trim(), createdAt: Date.now() });
+  await fetch(`${DB_URL}/posts/${id}.json`, { method: 'PATCH', body: JSON.stringify({ replies: post.replies }) }); 
+  loadData();
+  // 如果在详情页，刷新详情页
+  if (viewingPostId === id) openDetail(id);
 }
 
 async function deleteReply(postId, replyId, event) {
@@ -895,21 +903,37 @@ function randomPost() {
     openDetail(keys[Math.floor(Math.random() * keys.length)]);
 }
 
+// === 修复重点：将 post.id 改为 id 变量 ===
 function openDetail(id) {
   viewingPostId = id; activePanelId = null; if(typeTimer) clearTimeout(typeTimer);
   document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
   document.getElementById('search-container').style.display = 'none'; document.getElementById('list-view').style.display = 'none'; document.getElementById('announcement-board').style.display = 'none'; document.getElementById('post-detail-view').style.display = 'block';
+  
   const post = postsData[id]; const dict = i18n[currentLang];
   if (!post) { document.getElementById('detail-content-container').innerHTML = `<div class="error-text">[ 信号丢失 ]</div><div style="text-align:center; margin-top:20px;"><button onclick="closeDetail()" class="nav-btn">返回</button></div>`; return; }
+  
   let handleHtml = escapeHTML(post.handle) + (isSuperAdmin(post.handle) ? '<span class="admin-dot"></span>' : '');
   const avatarHTML = post.avatar ? `<img src="${post.avatar}" class="post-avatar">` : `<div class="post-avatar-text">${(post.handle || 'A').charAt(0).toUpperCase()}</div>`;
   let badges = (post.isPinned ? `<span class="pin-badge">[ 顶 ]</span>` : '') + (post.isLocked ? `<span class="lock-badge">[ 锁 ]</span>` : '');
   let html = `<div class="post" style="cursor:default; padding:20px;"><div class="post-header" style="margin-bottom:15px;">${avatarHTML}<span>HANDLE: ${handleHtml} ${badges}</span><span>/ DATE: ${fmt(post.createdAt)}</span></div><div class="post-title" style="font-size:18px; margin-bottom:15px;">${escapeHTML(post.title)}</div><div class="post-content" style="font-size:14px;" id="typewriter-target"></div>`;
+  
   if (post.image) html += `<img src="${post.image}" class="post-image">`;
-  if (post.replies && post.replies.length) { post.replies.sort((a,b)=>a.createdAt-b.createdAt).forEach(r => { html += `<div class="reply"><div class="post-header" style="margin-bottom:4px;">> HANDLE: ${r.handle} / DATE: ${fmt(r.createdAt)}</div><div class="post-content">> ${escapeHTML(r.content)}</div>${isAdmin ? `<a onclick="deleteReply('${post.id}', '${r.id}', event)" style="font-size:11px; color:#ff9999;">${dict.del_reply}</a>` : ''}</div>`; }); }
+  
+  if (post.replies && post.replies.length) { 
+      post.replies.sort((a,b)=>a.createdAt-b.createdAt).forEach(r => { 
+          // 这里也修复了 deleteReply 传参
+          html += `<div class="reply"><div class="post-header" style="margin-bottom:4px;">> HANDLE: ${r.handle} / DATE: ${fmt(r.createdAt)}</div><div class="post-content">> ${escapeHTML(r.content)}</div>${isAdmin ? `<a onclick="deleteReply('${id}', '${r.id}', event)" style="font-size:11px; color:#ff9999; cursor:pointer;">${dict.del_reply}</a>` : ''}</div>`; 
+      }); 
+  }
+  
   const likes = post.likes || []; const isLiked = likes.includes(clientId);
-  let replyHtml = (post.isLocked && !isAdmin) ? `<span style="color:#666; font-size:12px;">${dict.locked_msg}</span>` : `<a onclick="addReply('${post.id}', event)">${dict.reply_btn}</a>`;
-  html += `<div class="post-actions" style="margin-top:20px; border-top:1px dashed rgba(255,255,255,0.2); padding-top:15px;"><span class="like-btn ${isLiked ? 'liked':''}" onclick="toggleLike('${post.id}', event)"><span>${isLiked ? '❤' : '♡'}</span> <span>${likes.length}</span></span>${replyHtml}</div></div>`;
+  
+  // 这里也修复了 addReply 传参
+  let replyHtml = (post.isLocked && !isAdmin) ? `<span style="color:#666; font-size:12px;">${dict.locked_msg}</span>` : `<a onclick="addReply('${id}', event)" style="cursor:pointer; font-weight:bold;">${dict.reply_btn}</a>`;
+  
+  // 这里也修复了 toggleLike 传参
+  html += `<div class="post-actions" style="margin-top:20px; border-top:1px dashed rgba(255,255,255,0.2); padding-top:15px;"><span class="like-btn ${isLiked ? 'liked':''}" onclick="toggleLike('${id}', event)"><span>${isLiked ? '❤' : '♡'}</span> <span>${likes.length}</span></span>${replyHtml}</div></div>`;
+  
   document.getElementById('detail-content-container').innerHTML = html; 
   document.querySelector('.left-column').scrollTo({ top: 0, behavior: 'smooth' });
   typeWriter(escapeHTML(post.content || ''), 0);
