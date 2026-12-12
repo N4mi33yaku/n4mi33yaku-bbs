@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&display=swap" rel="stylesheet">
+<!-- 引入 JSZip 用于前端解析 EPUB 文件 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
     body { background:#000; color:#d4d4d4; font-family:"Courier New",Courier,monospace,"MS Gothic","Microsoft JhengHei"; font-size:13px; margin:0; min-height:100vh; overflow-x: hidden; }
     body::after { content: " "; display: block; position: fixed; top: 0; left: 0; bottom: 0; right: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.3) 3px); z-index: 9999; pointer-events: none; opacity: 0.4; }
@@ -430,41 +432,94 @@ function toggleBook() {
     if (panel.style.display === 'block') showTOC();
 }
 
+// === 修改点：重写小说加载逻辑，引入 JSZip 解析 EPUB ===
 async function loadNovelTOC() {
     if (novelChapters.length > 0) { showTOC(); return; }
     const tocDiv = document.getElementById('book-toc');
     tocDiv.innerHTML = `<div class="toc-item">> 正在从以太中提取记忆...<span class="fake-cursor"></span></div>`;
+    
     try {
         const res = await fetch(NOVEL_FILE_URL);
         if (!res.ok) throw new Error("文件不存在");
-        let text = await res.text();
         
-        // 极其宽容的章节识别逻辑：按行读取，寻找类似 "第x节：" 或 "第x章" 的行
-        let lines = text.split('\n');
-        novelChapters = [];
-        let currentChapter = null;
+        let isEpubParsed = false;
         
-        lines.forEach(line => {
-            let trimmed = line.trim();
-            // 兼容 "第1节：", "## **第1节：", "第 1 节 ：" 等格式
-            let cleanLine = trimmed.replace(/[#\*\\]/g, '').trim();
-            if (cleanLine.match(/^第\s*\d+\s*[节章]/)) {
-                if (currentChapter) novelChapters.push(currentChapter);
-                currentChapter = { title: cleanLine, content: '' };
-            } else if (currentChapter) {
-                currentChapter.content += line + '\n';
+        // 尝试作为 ZIP (EPUB) 解析
+        try {
+            const arrayBuffer = await res.clone().arrayBuffer();
+            const zip = await JSZip.loadAsync(arrayBuffer);
+            
+            let htmlFiles = [];
+            // 寻找压缩包内所有的 html/xhtml 文件
+            zip.forEach((relativePath, file) => {
+                if (!file.dir && (relativePath.endsWith('.html') || relativePath.endsWith('.xhtml') || relativePath.endsWith('.htm'))) {
+                    htmlFiles.push({ name: relativePath, file: file });
+                }
+            });
+            
+            if (htmlFiles.length > 0) {
+                // 按文件名排序，尽量保证章节顺序
+                htmlFiles.sort((a, b) => a.name.localeCompare(b.name));
+                
+                novelChapters = [];
+                for (let i = 0; i < htmlFiles.length; i++) {
+                    let htmlText = await htmlFiles[i].file.async("text");
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(htmlText, "text/html");
+                    
+                    // 尝试提取章节标题
+                    let title = doc.title || `第 ${i+1} 节`;
+                    let hTag = doc.querySelector('h1, h2, h3');
+                    if (hTag) title = hTag.innerText || hTag.textContent;
+                    
+                    // 提取纯文本正文，移除样式和脚本
+                    let scripts = doc.querySelectorAll('script, style');
+                    scripts.forEach(s => s.remove());
+                    let content = doc.body ? (doc.body.innerText || doc.body.textContent) : htmlText;
+                    
+                    novelChapters.push({ 
+                        title: title.trim() || `第 ${i+1} 节`, 
+                        content: content.trim() 
+                    });
+                }
+                isEpubParsed = true;
             }
-        });
-        if (currentChapter) novelChapters.push(currentChapter);
-        
-        // 如果实在解析不出章节，就整本塞进去
-        if (novelChapters.length === 0) {
-            novelChapters.push({ title: "全文", content: text });
+        } catch (e) {
+            // 如果解析 ZIP 失败，说明可能是个纯文本文件被改名成了 .epub
+            console.log("ZIP 解析失败，回退到纯文本解析模式", e);
+        }
+
+        // 如果不是 EPUB，或者 EPUB 里没找到 HTML，则按照纯文本回退处理
+        if (!isEpubParsed) {
+            let text = await res.text();
+            text = text.replace(/^\uFEFF/, ''); 
+            
+            let lines = text.split('\n');
+            novelChapters = [];
+            let currentChapter = null;
+            
+            lines.forEach(line => {
+                let trimmed = line.trim();
+                let cleanLine = trimmed.replace(/[#\*\\]/g, '').trim();
+                if (cleanLine.match(/^第\s*\d+\s*[节章]/)) {
+                    if (currentChapter) novelChapters.push(currentChapter);
+                    currentChapter = { title: cleanLine, content: '' };
+                } else if (currentChapter) {
+                    currentChapter.content += line + '\n';
+                }
+            });
+            if (currentChapter) novelChapters.push(currentChapter);
+            
+            if (novelChapters.length === 0) {
+                novelChapters.push({ title: "全文", content: text });
+            }
         }
         
+        if (novelChapters.length === 0) throw new Error("无内容");
         showTOC();
+        
     } catch (e) {
-        tocDiv.innerHTML = `<div class="toc-item" style="color:#ff9999;">[ 读取失败 ]</div>`;
+        tocDiv.innerHTML = `<div class="toc-item" style="color:#ff9999;">[ 读取失败: 格式错误 ]</div>`;
     }
 }
 
