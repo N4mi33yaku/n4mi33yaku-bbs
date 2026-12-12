@@ -2,7 +2,6 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<!-- 添加 viewport-fit=cover 支持全屏和刘海屏 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>N4mi33yaku - Lily Holic BBS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,11 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
-    /* 彻底隐藏所有滚动条，消除滑动白条 */
     ::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
     * { scrollbar-width: none !important; -ms-overflow-style: none !important; }
 
-    /* 使用 100dvh 解决手机浏览器地址栏导致的高度计算不准/黑边问题 */
     html, body { height: 100%; height: 100dvh; margin: 0; padding: 0; overflow: hidden; background: #000; }
     body { color:#d4d4d4; font-family:"Courier New",Courier,monospace,"MS Gothic","Microsoft JhengHei"; font-size:13px; position: relative; }
     body::after { content: " "; display: block; position: fixed; top: 0; left: 0; bottom: 0; right: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.3) 3px); z-index: 9999; pointer-events: none; opacity: 0.4; }
@@ -22,14 +19,14 @@
     #bg-layer { position:fixed; top: 0; left: 0; width: 100vw; height: 100dvh; z-index: 0; background-size:cover; background-position:center; background-repeat:no-repeat; display:none; }
     #bg-mask { position:fixed; top: 0; left: 0; width: 100vw; height: 100dvh; z-index: 1; background:linear-gradient(180deg, rgba(0,0,0,.4) 0%, rgba(0,0,0,.7) 100%); display:none; pointer-events: none; }
     
-    /* 移除 max-width 并压缩 padding，实现真·全屏 */
-    .main-container { display: flex; justify-content: center; align-items: stretch; width: 100%; height: 100%; margin: 0 auto; padding: 5px; gap: 10px; box-sizing: border-box; position: relative; z-index: 10; }
+    /* === 修复：调整整体最大宽度和间距 === */
+    .main-container { display: flex; justify-content: center; align-items: stretch; width: 100%; height: 100%; max-width: 1400px; margin: 0 auto; padding: 10px 15px; gap: 15px; box-sizing: border-box; position: relative; z-index: 10; }
     
-    /* 左侧限制最大宽度，保证排版不至于太松散 */
-    .left-column { flex: 1; max-width: 550px; height: 100%; overflow-y: auto; overflow-x: hidden; position: relative; overscroll-behavior-y: contain; }
+    /* === 修复：左侧增加最小宽度，防止被右侧挤爆 === */
+    .left-column { flex: 1.2; min-width: 380px; max-width: 600px; height: 100%; overflow-y: auto; overflow-x: hidden; position: relative; overscroll-behavior-y: contain; }
     
-    /* 右侧自动占据剩余所有空间，变得更大 */
-    .right-column { display: none; flex: 2; height: 100%; position: relative; }
+    /* === 修复：右侧占据更多剩余空间，但不会无限挤压左侧 === */
+    .right-column { display: none; flex: 1.8; min-width: 400px; height: 100%; position: relative; }
     @media (orientation: landscape) and (min-width: 700px) { .right-column { display: block; } }
     
     #desktop-profile-panel { background: rgba(10,10,10,0.6); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 0; height: 100%; overflow-y: auto; box-shadow: 0 0 30px rgba(0,0,0,0.8); box-sizing: border-box; overscroll-behavior-y: contain; }
@@ -37,11 +34,12 @@
     
     #right-reader-panel { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 15, 15, 0.45); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 20px; overflow-y: auto; box-shadow: 0 0 30px rgba(0,0,0,0.8); box-sizing: border-box; z-index: 20; overscroll-behavior-y: contain; }
 
-    /* 压缩标题边距，节省横屏高度 */
-    h1 { font-family:"Shippori Mincho B1","Noto Serif JP","Songti SC",serif; font-weight:800; font-size:20px; letter-spacing:2px; color:#fff; border-bottom:1px solid rgba(255,255,255,.35); padding-bottom:6px; margin:0 0 8px; text-shadow:0 2px 10px rgba(0,0,0,.9); cursor: pointer; }
+    h1 { font-family:"Shippori Mincho B1","Noto Serif JP","Songti SC",serif; font-weight:800; font-size:20px; letter-spacing:2px; color:#fff; border-bottom:1px solid rgba(255,255,255,.35); padding-bottom:8px; margin:0 0 10px; text-shadow:0 2px 10px rgba(0,0,0,.9); cursor: pointer; }
     .admin-dot { display: inline-block; width: 6px; height: 6px; background: #fff; border-radius: 50%; margin-left: 6px; vertical-align: middle; box-shadow: 0 0 8px #fff, 0 0 12px #fff; animation: pulse 2s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; box-shadow: 0 0 8px #fff; } 50% { opacity: 0.5; box-shadow: 0 0 2px #fff; } }
-    .nav { margin-bottom:15px; font-size:12px; color:#ccc; display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; position:relative; }
+    
+    /* === 修复：让导航栏内部元素垂直居中对齐，避免高低不平 === */
+    .nav { margin-bottom:15px; font-size:12px; color:#ccc; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; position:relative; }
     .nav-left { display:flex; gap:10px; align-items:center; flex-wrap:wrap; flex:1; }
     .nav-right { display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
     .nav-item { white-space:nowrap; }
