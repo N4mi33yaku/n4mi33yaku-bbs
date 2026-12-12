@@ -14,17 +14,17 @@
     * { scrollbar-width: none !important; -ms-overflow-style: none !important; }
 
     html, body { height: 100%; margin: 0; overflow: hidden; background: #000; }
-    body { color:#d4d4d4; font-family:"Courier New",Courier,monospace,"MS Gothic","Microsoft JhengHei"; font-size:13px; }
+    body { color:#d4d4d4; font-family:"Courier New",Courier,monospace,"MS Gothic","Microsoft JhengHei"; font-size:13px; position: relative; }
     body::after { content: " "; display: block; position: fixed; top: 0; left: 0; bottom: 0; right: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.3) 3px); z-index: 9999; pointer-events: none; opacity: 0.4; }
     
-    #bg-layer { position:fixed; inset:0; z-index:-2; background-size:cover; background-position:center; background-repeat:no-repeat; display:none; }
-    #bg-mask { position:fixed; inset:0; z-index:-1; background:linear-gradient(180deg, rgba(0,0,0,.4) 0%, rgba(0,0,0,.7) 100%); display:none; }
+    /* 修复：将负值 z-index 改为正值，防止被 body 背景色遮挡 */
+    #bg-layer { position:fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; background-size:cover; background-position:center; background-repeat:no-repeat; display:none; }
+    #bg-mask { position:fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; background:linear-gradient(180deg, rgba(0,0,0,.4) 0%, rgba(0,0,0,.7) 100%); display:none; pointer-events: none; }
     
     .main-container { display: flex; justify-content: center; align-items: flex-start; max-width: 1100px; margin: 0 auto; padding: 20px; gap: 20px; height: 100%; box-sizing: border-box; position: relative; z-index: 10; }
     
     .left-column { flex: 1; max-width: 550px; height: 100%; overflow-y: auto; overflow-x: hidden; padding-right: 5px; padding-bottom: 50px; position: relative; overscroll-behavior-y: contain; }
     
-    /* === 调整：右侧列向下偏移，且高度减去偏移量，避开左侧标题 === */
     .right-column { display: none; flex: 1; max-width: 500px; position: relative; height: calc(100% - 60px); margin-top: 60px; }
     @media (orientation: landscape) and (min-width: 700px) { .right-column { display: block; } }
     
@@ -61,7 +61,6 @@
     .panel { display:none; background:rgba(15,15,15,.85); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.15); padding:20px; margin-bottom:20px; border-radius:12px; }
     .panel h3 { margin:0 0 15px; color:#fff; font-family:"Shippori Mincho B1",serif; font-size:16px; border-bottom:1px dashed rgba(255,255,255,.2); padding-bottom:8px; }
     
-    /* 移动端个人主页背景容器 */
     #mobile-profile-bg { background-size: cover; background-position: center; border-radius: 12px; padding: 15px; margin: -10px; }
 
     #announcement-board { display:none; padding:10px 14px; margin-bottom:20px; border-radius:12px; border:1px solid rgba(255,255,255,.35); background:rgba(15,15,15,.85); backdrop-filter:blur(10px); color:#fff; font-size:13px; }
@@ -469,7 +468,7 @@ async function uploadProfileBg() {
     const fileInput = document.getElementById('profile-bg-input');
     if(!fileInput.files.length) return alert('请先选择一张图片');
     try {
-        const b64 = await compressImage(fileInput.files[0], 800, 0.6); // 压缩尺寸以节省空间
+        const b64 = await compressImage(fileInput.files[0], 800, 0.6); 
         await fetch(`${DB_URL}/users/${encodeURIComponent(currentUser.username)}.json`, { method: 'PATCH', body: JSON.stringify({ profileBg: b64 }) });
         alert('个人背景已更新');
         renderMobileProfile(); renderDesktopProfile();
@@ -497,10 +496,8 @@ async function renderMobileProfile() {
       const data = await res.json();
       if(data && data.bio) document.getElementById('profile-bio-input').value = data.bio;
       
-      // 应用移动端个人背景
       const bgContainer = document.getElementById('mobile-profile-bg');
       if(data && data.profileBg) {
-          bgContainer.style.backgroundImage = `url(${data.profileBg})`;
           bgContainer.style.background = `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.8)), url(${data.profileBg}) center/cover`;
       } else {
           bgContainer.style.backgroundImage = 'none';
@@ -536,16 +533,19 @@ async function renderDesktopProfile() {
         const data = await res.json();
         if(data && data.bio) bioText = escapeHTML(data.bio);
         if(data && data.profileBg) {
-            // 给背景图加一层黑色渐变遮罩，确保文字可读
             profileBg = `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url(${data.profileBg})`;
         }
     } catch(e){}
 
-    // 应用桌面背景
+    // 修复：确保未设置背景时清空为透明，以便能透出全站背景
     const bgContainer = document.getElementById('desktop-profile-bg');
-    bgContainer.style.background = profileBg !== "none" ? profileBg : "";
-    bgContainer.style.backgroundSize = "cover";
-    bgContainer.style.backgroundPosition = "center";
+    if(profileBg !== "none") {
+        bgContainer.style.background = profileBg;
+        bgContainer.style.backgroundSize = "cover";
+        bgContainer.style.backgroundPosition = "center";
+    } else {
+        bgContainer.style.background = "transparent"; 
+    }
 
     let myPosts = Object.entries(postsData).map(([id, p]) => ({id, ...p})).filter(p => p.handle === currentUser.username);
 
@@ -742,8 +742,16 @@ async function loadConfig() {
     const res = await fetch(`${DB_URL}/config.json?t=${Date.now()}`); configData = await res.json() || {};
     if (configData.announcement) { hasAnnouncement = true; document.getElementById('announcement-text').innerText = configData.announcement; if (!activePanelId && !viewingPostId) document.getElementById('announcement-board').style.display = 'block'; }
     else { hasAnnouncement = false; document.getElementById('announcement-board').style.display = 'none'; }
-    if (configData.bgImage) { document.getElementById('bg-layer').style.backgroundImage = `url(${configData.bgImage})`; document.getElementById('bg-layer').style.display = 'block'; document.getElementById('bg-mask').style.display = 'block'; }
-    else { document.getElementById('bg-layer').style.display = 'none'; document.getElementById('bg-mask').style.display = 'none'; }
+    
+    if (configData.bgImage) { 
+        document.getElementById('bg-layer').style.backgroundImage = `url(${configData.bgImage})`; 
+        document.getElementById('bg-layer').style.display = 'block'; 
+        document.getElementById('bg-mask').style.display = 'block'; 
+    }
+    else { 
+        document.getElementById('bg-layer').style.display = 'none'; 
+        document.getElementById('bg-mask').style.display = 'none'; 
+    }
   } catch (e) {}
 }
 
