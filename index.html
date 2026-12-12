@@ -9,8 +9,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
-    html, body { height: 100%; margin: 0; overflow: hidden; }
-    body { background:#111; color:#d4d4d4; font-family:"Courier New",Courier,monospace,"MS Gothic","Microsoft JhengHei"; font-size:13px; }
+    /* 彻底隐藏所有滚动条，消除滑动白条 */
+    ::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+    * { scrollbar-width: none !important; -ms-overflow-style: none !important; }
+
+    html, body { height: 100%; margin: 0; overflow: hidden; background: #000; }
+    body { color:#d4d4d4; font-family:"Courier New",Courier,monospace,"MS Gothic","Microsoft JhengHei"; font-size:13px; }
     body::after { content: " "; display: block; position: fixed; top: 0; left: 0; bottom: 0; right: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.3) 3px); z-index: 9999; pointer-events: none; opacity: 0.4; }
     
     #bg-layer { position:fixed; inset:0; z-index:-2; background-size:cover; background-position:center; background-repeat:no-repeat; display:none; }
@@ -18,32 +22,16 @@
     
     .main-container { display: flex; justify-content: center; align-items: flex-start; max-width: 1100px; margin: 0 auto; padding: 20px; gap: 20px; height: 100%; box-sizing: border-box; position: relative; z-index: 10; }
     
-    .left-column { flex: 1; max-width: 550px; height: 100%; overflow-y: auto; overflow-x: hidden; padding-right: 5px; padding-bottom: 50px; position: relative; }
-    .left-column::-webkit-scrollbar { width: 0px; }
+    .left-column { flex: 1; max-width: 550px; height: 100%; overflow-y: auto; overflow-x: hidden; padding-right: 5px; padding-bottom: 50px; position: relative; overscroll-behavior-y: contain; }
     
-    /* 稍微缩小右侧最大宽度，让排版更集中 */
-    .right-column { display: none; flex: 1; max-width: 500px; position: relative; height: 100%; }
+    /* === 调整：右侧列向下偏移，且高度减去偏移量，避开左侧标题 === */
+    .right-column { display: none; flex: 1; max-width: 500px; position: relative; height: calc(100% - 60px); margin-top: 60px; }
     @media (orientation: landscape) and (min-width: 700px) { .right-column { display: block; } }
     
-    #desktop-profile-panel { background: rgba(10,10,10,0.6); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 30px; height: 100%; overflow-y: auto; box-shadow: 0 0 30px rgba(0,0,0,0.8); box-sizing: border-box;}
+    #desktop-profile-panel { background: rgba(10,10,10,0.6); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 0; height: 100%; overflow-y: auto; box-shadow: 0 0 30px rgba(0,0,0,0.8); box-sizing: border-box; overscroll-behavior-y: contain; }
+    #desktop-profile-bg { width: 100%; min-height: 100%; background-size: cover; background-position: center; border-radius: 16px; padding: 30px; box-sizing: border-box; display: flex; flex-direction: column; }
     
-    /* === 修复：小说阅读面板的毛玻璃效果和边距 === */
-    #right-reader-panel { 
-        display: none; 
-        position: absolute; 
-        top: 0; left: 0; 
-        width: 100%; height: 100%; 
-        background: rgba(15, 15, 15, 0.45); /* 降低透明度，显示毛玻璃 */
-        backdrop-filter: blur(16px); 
-        -webkit-backdrop-filter: blur(16px); 
-        border: 1px solid rgba(255,255,255,0.15); 
-        border-radius: 16px; 
-        padding: 25px 30px; 
-        overflow-y: auto; 
-        box-shadow: 0 0 30px rgba(0,0,0,0.8); 
-        box-sizing: border-box; 
-        z-index: 20; 
-    }
+    #right-reader-panel { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 15, 15, 0.45); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; padding: 25px 30px; overflow-y: auto; box-shadow: 0 0 30px rgba(0,0,0,0.8); box-sizing: border-box; z-index: 20; overscroll-behavior-y: contain; }
 
     h1 { font-family:"Shippori Mincho B1","Noto Serif JP","Songti SC",serif; font-weight:800; font-size:20px; letter-spacing:2px; color:#fff; border-bottom:1px solid rgba(255,255,255,.35); padding-bottom:8px; margin:0 0 12px; text-shadow:0 2px 10px rgba(0,0,0,.9); cursor: pointer; }
     .admin-dot { display: inline-block; width: 6px; height: 6px; background: #fff; border-radius: 50%; margin-left: 6px; vertical-align: middle; box-shadow: 0 0 8px #fff, 0 0 12px #fff; animation: pulse 2s infinite; }
@@ -72,6 +60,10 @@
     #search-container input { margin-bottom:0; border-radius: 20px; }
     .panel { display:none; background:rgba(15,15,15,.85); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.15); padding:20px; margin-bottom:20px; border-radius:12px; }
     .panel h3 { margin:0 0 15px; color:#fff; font-family:"Shippori Mincho B1",serif; font-size:16px; border-bottom:1px dashed rgba(255,255,255,.2); padding-bottom:8px; }
+    
+    /* 移动端个人主页背景容器 */
+    #mobile-profile-bg { background-size: cover; background-position: center; border-radius: 12px; padding: 15px; margin: -10px; }
+
     #announcement-board { display:none; padding:10px 14px; margin-bottom:20px; border-radius:12px; border:1px solid rgba(255,255,255,.35); background:rgba(15,15,15,.85); backdrop-filter:blur(10px); color:#fff; font-size:13px; }
     .post { background:rgba(15,15,15,.8); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:14px 16px; margin-bottom:16px; box-shadow:0 2px 12px rgba(0,0,0,.4); cursor: pointer; transition: .2s; position:relative; user-select: none; }
     .post:hover { background:rgba(30,30,30,.9); }
@@ -162,22 +154,29 @@
         </div>
 
         <div id="profile-panel" class="panel">
-            <h3 data-i18n="profile_title">[ 我的以太坐标 ]</h3>
-            <div style="display:flex; align-items:center; gap:20px; margin-bottom:20px;">
-                <div id="profile-avatar-container" onclick="document.getElementById('update-avatar-input').click()"></div>
-                <div>
-                    <div id="profile-name" style="font-size:18px; font-weight:bold; color:#fff;"></div>
-                    <div id="profile-count" style="font-size:12px; color:#888; margin-top:5px;"></div>
+            <div id="mobile-profile-bg">
+                <h3 data-i18n="profile_title">[ 我的以太坐标 ]</h3>
+                <div style="display:flex; align-items:center; gap:20px; margin-bottom:20px;">
+                    <div id="profile-avatar-container" onclick="document.getElementById('update-avatar-input').click()"></div>
+                    <div>
+                        <div id="profile-name" style="font-size:18px; font-weight:bold; color:#fff;"></div>
+                        <div id="profile-count" style="font-size:12px; color:#888; margin-top:5px;"></div>
+                    </div>
                 </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="font-size:12px; color:#aaa; display:block; margin-bottom:5px;">个人主页背景图:</label>
+                    <input type="file" id="profile-bg-input" accept="image/*" style="border:none; padding:0; font-size:12px;">
+                    <button onclick="uploadProfileBg()" style="font-size:12px; padding:5px 15px;">上传背景</button>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="font-size:12px; color:#aaa; display:block; margin-bottom:5px;">以太简介:</label>
+                    <textarea id="profile-bio-input" rows="3" placeholder="留下你的以太简介..."></textarea>
+                    <button onclick="saveBio()" style="font-size:12px; padding:5px 15px;">保存简介</button>
+                </div>
+                <button onclick="logout()" style="border-color:#ff9999; color:#ff9999;" data-i18n="btn_logout">退出登录</button>
+                <button onclick="togglePanel('profile-panel')" data-i18n="btn_close">关闭主页</button>
+                <div id="my-posts-container" style="margin-top:20px; border-top:1px dashed #444; padding-top:15px;"></div>
             </div>
-            <div style="margin-bottom: 20px;">
-                <label style="font-size:12px; color:#aaa; display:block; margin-bottom:5px;">以太简介:</label>
-                <textarea id="profile-bio-input" rows="3" placeholder="留下你的以太简介..."></textarea>
-                <button onclick="saveBio()" style="font-size:12px; padding:5px 15px;">保存简介</button>
-            </div>
-            <button onclick="logout()" style="border-color:#ff9999; color:#ff9999;" data-i18n="btn_logout">退出登录</button>
-            <button onclick="togglePanel('profile-panel')" data-i18n="btn_close">关闭主页</button>
-            <div id="my-posts-container" style="margin-top:20px; border-top:1px dashed #444; padding-top:15px;"></div>
             <button class="close-panel-btn" onclick="goHome()" data-i18n="btn_back_list">[ 返回帖子列表 ]</button>
         </div>
 
@@ -236,10 +235,12 @@
 
     <div class="right-column">
         <div id="desktop-profile-panel">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-                <h2 style="font-family:'Shippori Mincho B1',serif; margin:0; font-size:18px; color:#fff;">[ 我的以太坐标 ]</h2>
+            <div id="desktop-profile-bg">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <h2 style="font-family:'Shippori Mincho B1',serif; margin:0; font-size:18px; color:#fff; text-shadow: 0 2px 4px #000;">[ 我的以太坐标 ]</h2>
+                </div>
+                <div id="desktop-profile-content"></div>
             </div>
-            <div id="desktop-profile-content"></div>
         </div>
 
         <div id="right-reader-panel">
@@ -411,7 +412,7 @@ async function submitAuth() {
       if (existing) { btn.disabled = false; btn.innerText = originalText; return alert('该以太坐标已被占用'); }
       let avatar = ""; const fileInput = document.getElementById('auth-avatar');
       if (fileInput.files.length) avatar = await compressImage(fileInput.files[0], 100, 0.6);
-      await fetch(`${DB_URL}/users/${encodeURIComponent(user)}.json`, { method: 'PUT', body: JSON.stringify({ password: hashedPass, avatar, banned: false, bio: "" }) });
+      await fetch(`${DB_URL}/users/${encodeURIComponent(user)}.json`, { method: 'PUT', body: JSON.stringify({ password: hashedPass, avatar, banned: false, bio: "", profileBg: "" }) });
       alert('注册成功，已自动登录'); loginSuccess(user, avatar);
     } else {
       if (!existing || (existing.password !== hashedPass && existing.password !== pass)) { btn.disabled = false; btn.innerText = originalText; return alert('账号不存在或密码错误'); }
@@ -463,6 +464,18 @@ async function saveBio() {
     } catch(e) { alert('保存失败'); }
 }
 
+async function uploadProfileBg() {
+    if(!currentUser) return;
+    const fileInput = document.getElementById('profile-bg-input');
+    if(!fileInput.files.length) return alert('请先选择一张图片');
+    try {
+        const b64 = await compressImage(fileInput.files[0], 800, 0.6); // 压缩尺寸以节省空间
+        await fetch(`${DB_URL}/users/${encodeURIComponent(currentUser.username)}.json`, { method: 'PATCH', body: JSON.stringify({ profileBg: b64 }) });
+        alert('个人背景已更新');
+        renderMobileProfile(); renderDesktopProfile();
+    } catch(e) { alert('上传失败'); }
+}
+
 function updateUserUI() {
   const status = document.getElementById('user-status'), authBtn = document.getElementById('gear-auth-btn'), profileBtn = document.getElementById('gear-profile-btn'), dict = i18n[currentLang];
   if (currentUser) {
@@ -483,6 +496,16 @@ async function renderMobileProfile() {
       const res = await fetch(`${DB_URL}/users/${encodeURIComponent(currentUser.username)}.json`);
       const data = await res.json();
       if(data && data.bio) document.getElementById('profile-bio-input').value = data.bio;
+      
+      // 应用移动端个人背景
+      const bgContainer = document.getElementById('mobile-profile-bg');
+      if(data && data.profileBg) {
+          bgContainer.style.backgroundImage = `url(${data.profileBg})`;
+          bgContainer.style.background = `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.8)), url(${data.profileBg}) center/cover`;
+      } else {
+          bgContainer.style.backgroundImage = 'none';
+          bgContainer.style.background = 'none';
+      }
   } catch(e){}
 
   let myPosts = Object.entries(postsData).map(([id, p]) => ({id, ...p})).filter(p => p.handle === currentUser.username).sort((a,b) => b.createdAt - a.createdAt);
@@ -507,28 +530,38 @@ async function renderDesktopProfile() {
     }
     
     let bioText = "暂无简介";
+    let profileBg = "none";
     try {
         const res = await fetch(`${DB_URL}/users/${encodeURIComponent(currentUser.username)}.json`);
         const data = await res.json();
         if(data && data.bio) bioText = escapeHTML(data.bio);
+        if(data && data.profileBg) {
+            // 给背景图加一层黑色渐变遮罩，确保文字可读
+            profileBg = `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url(${data.profileBg})`;
+        }
     } catch(e){}
 
-    // === 修复：增加发帖数量统计 ===
+    // 应用桌面背景
+    const bgContainer = document.getElementById('desktop-profile-bg');
+    bgContainer.style.background = profileBg !== "none" ? profileBg : "";
+    bgContainer.style.backgroundSize = "cover";
+    bgContainer.style.backgroundPosition = "center";
+
     let myPosts = Object.entries(postsData).map(([id, p]) => ({id, ...p})).filter(p => p.handle === currentUser.username);
 
     const avatarHTML = currentUser.avatar ? `<img src="${currentUser.avatar}" style="width:60px; height:60px; border-radius:50%; object-fit:cover;">` : `<div class="profile-avatar-text">${currentUser.username.charAt(0).toUpperCase()}</div>`;
     
     let html = `
-        <div style="display:flex; align-items:center; gap:20px; margin-bottom:20px;">
+        <div style="display:flex; align-items:center; gap:20px; margin-bottom:20px; background: rgba(0,0,0,0.5); padding: 15px; border-radius: 12px; backdrop-filter: blur(5px);">
             <div id="desktop-avatar-container" onclick="document.getElementById('update-avatar-input').click()">${avatarHTML}</div>
             <div>
                 <div style="font-size:18px; font-weight:bold; color:#fff;">${currentUser.username}${isSuperAdmin(currentUser.username) ? '<span class="admin-dot"></span>' : ''}</div>
-                <div style="font-size:12px; color:#888; margin-top:5px;">共发布 ${myPosts.length} 条信号</div>
+                <div style="font-size:12px; color:#aaa; margin-top:5px;">共发布 ${myPosts.length} 条信号</div>
             </div>
         </div>
-        <div style="margin-bottom:20px;">
+        <div style="margin-bottom:20px; background: rgba(0,0,0,0.5); padding: 15px; border-radius: 12px; backdrop-filter: blur(5px);">
             <label style="font-size:12px; color:#aaa; display:block; margin-bottom:5px;">以太简介:</label>
-            <div style="background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.1); padding:15px; border-radius:8px; color:#ccc; line-height:1.6; white-space:pre-wrap;">${bioText}</div>
+            <div style="color:#fff; line-height:1.6; white-space:pre-wrap;">${bioText}</div>
         </div>
     `;
     container.innerHTML = html;
