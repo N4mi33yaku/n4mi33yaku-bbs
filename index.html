@@ -19,10 +19,8 @@
     #bg-layer { position:fixed; top: 0; left: 0; width: 100vw; height: 100dvh; z-index: 0; background-size:cover; background-position:center; background-repeat:no-repeat; display:none; }
     #bg-mask { position:fixed; top: 0; left: 0; width: 100vw; height: 100dvh; z-index: 1; background:linear-gradient(180deg, rgba(0,0,0,.3) 0%, rgba(0,0,0,.6) 100%); display:none; pointer-events: none; }
     
-    /* === 核心布局：解决横屏留白 === */
     .app-container { display: flex; flex-direction: column; width: 100%; height: 100%; padding: 10px 15px; position: relative; z-index: 10; max-width: 1400px; margin: 0 auto; }
     
-    /* === 全局固定头部，左右完美对齐 === */
     .top-header { flex-shrink: 0; padding-bottom: 5px; display: flex; align-items: center; justify-content: space-between; border-bottom:1px solid rgba(255,255,255,.35); margin-bottom: 15px; }
     h1 { font-family:"Shippori Mincho B1","Noto Serif JP","Songti SC",serif; font-weight:800; font-size:20px; letter-spacing:2px; color:#fff; margin:0; text-shadow:0 2px 10px rgba(0,0,0,.9); cursor: pointer; display: flex; align-items: center; line-height: 1.4; }
     
@@ -31,7 +29,6 @@
     @keyframes pulse { 0%, 100% { opacity: 1; box-shadow: 0 0 8px #fff; } 50% { opacity: 0.5; box-shadow: 0 0 2px #fff; } }
     @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
 
-    /* 关键：min-height: 0 解决 flex 子元素撑破容器导致的横屏留白 */
     .main-container { display: flex; justify-content: center; align-items: stretch; width: 100%; flex: 1; min-height: 0; gap: 15px; overflow: hidden; position: relative; }
     
     .left-column { flex: 1; width: 50%; height: 100%; overflow-y: auto; overflow-x: hidden; position: relative; overscroll-behavior-y: contain; padding-right: 2px; }
@@ -41,11 +38,9 @@
         .right-column { display: block; } 
     }
     
-    /* 个人主页 */
     #desktop-profile-panel { background: rgba(15, 15, 15, 0.45); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 0; height: 100%; overflow-y: auto; box-shadow: 0 0 30px rgba(0,0,0,0.5); box-sizing: border-box; overscroll-behavior-y: contain; }
     #desktop-profile-bg { width: 100%; min-height: 100%; background-size: cover; background-position: center; border-radius: 12px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; }
     
-    /* === 小说面板：毛玻璃效果，透出底部的网站背景，且隐藏个人主页 === */
     #right-reader-panel { 
         display: none; 
         position: absolute; 
@@ -53,8 +48,8 @@
         left: 0; 
         width: 100%; 
         height: 100%; 
-        background: rgba(15, 15, 15, 0.45); /* 半透明 */
-        backdrop-filter: blur(16px); /* 毛玻璃 */
+        background: rgba(15, 15, 15, 0.45); 
+        backdrop-filter: blur(16px); 
         -webkit-backdrop-filter: blur(16px); 
         border: 1px solid rgba(255,255,255,0.15); 
         border-radius: 12px; 
@@ -105,7 +100,22 @@
     .post-content { white-space:pre-wrap; line-height:1.6; word-break:break-word; color:#eee; }
     .post-fade { position: absolute; bottom: 0; left: 0; right: 0; height: 60px; background: linear-gradient(to bottom, transparent, rgba(25,25,25,0.9)); pointer-events: none; }
     .read-more { display:block; font-size:11px; color:#999; text-align:right; margin-top:-5px; margin-bottom:10px; }
-    .post-image { max-width:100%; border:1px solid rgba(255,255,255,.2); margin:10px 0; border-radius:8px; }
+    
+    /* === 核心修复：限制图片在列表和详情中的最大高度，保持比例不裁剪 === */
+    .post-image { 
+        max-width: 100%; 
+        max-height: 350px; 
+        object-fit: contain; 
+        border:1px solid rgba(255,255,255,.2); 
+        margin:10px auto; /* 居中 */
+        border-radius:8px; 
+        display: block; 
+    }
+    @media (orientation: landscape) and (min-width: 700px) {
+        /* 横屏时进一步限制图片高度 */
+        .post-image { max-height: 200px; }
+    }
+
     .reply { margin:8px 0 0 0; padding:8px 12px; background:rgba(255,255,255,.08); border-left:2px solid rgba(255,255,255,.25); border-radius:0 8px 8px 0; }
     .post-actions { display:flex; gap:15px; font-size:12px; margin-top:12px; align-items:center; flex-wrap:wrap; }
     .like-btn { color:#aaa; cursor:pointer; user-select:none; transition:.2s; display:flex; align-items:center; gap:3px; }
@@ -145,13 +155,11 @@
 <div id="bg-mask"></div>
 
 <div class="app-container">
-    <!-- 全局固定标题 -->
     <div class="top-header">
         <h1 onclick="goHome()">N4mi33yaku - Lily Holic BBS<span id="admin-badge" class="admin-badge"></span></h1>
     </div>
 
     <div class="main-container">
-        <!-- 左侧 -->
         <div class="left-column">
             <div class="nav">
                 <div class="nav-left">
@@ -166,7 +174,6 @@
                         <div id="gear-auth-btn" onclick="togglePanel('auth-panel')" data-i18n="menu_auth">登录 / 注册</div>
                         <div id="gear-profile-btn" onclick="openProfilePanel()" style="display:none;" data-i18n="menu_profile">我的主页</div>
                         <div id="gear-admin-btn" onclick="togglePanel('admin-panel')" data-i18n="menu_admin">以太管理者</div>
-                        <!-- 所有用户可见 -->
                         <div id="gear-book-btn" onclick="toggleBook()">[ 原作 ]</div>
                         <div onclick="cycleLang()" id="lang-btn">Language</div>
                     </div>
@@ -268,9 +275,7 @@
             <input type="file" id="update-avatar-input" accept="image/*" style="display:none;" onchange="updateAvatar(this)">
         </div>
 
-        <!-- 右侧 -->
         <div class="right-column">
-            <!-- 个人主页 -->
             <div id="desktop-profile-panel">
                 <div id="desktop-profile-bg">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
@@ -280,7 +285,6 @@
                 </div>
             </div>
 
-            <!-- 小说阅读器 -->
             <div id="right-reader-panel">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
                     <h2 style="font-family:'Shippori Mincho B1',serif; margin:0; font-size:18px; color:#fff;">[ リリイ・シュシュのすべて ]</h2>
@@ -345,7 +349,6 @@ function applyLang() {
     document.querySelectorAll('[data-i18n]').forEach(el => { const key = el.getAttribute('data-i18n'); if (dict[key]) el.innerText = dict[key]; });
     document.querySelectorAll('[data-i18n-ph]').forEach(el => { const key = el.getAttribute('data-i18n-ph'); if (dict[key]) el.placeholder = dict[key]; });
     
-    // 个人主页标题多语言
     const pTitle = document.getElementById('desktop-profile-title');
     if(pTitle) pTitle.innerText = dict.profile_title;
 
@@ -389,7 +392,6 @@ function goHome() {
   else document.getElementById('announcement-board').style.display = 'none';
   renderList(); 
   
-  // 关闭小说，恢复个人主页
   document.getElementById('right-reader-panel').style.display = 'none';
   document.getElementById('desktop-profile-panel').style.display = 'block';
   
@@ -648,7 +650,6 @@ function toggleBook() {
         panel.style.display = 'none';
         profile.style.display = 'block';
     } else {
-        // 打开小说时，隐藏个人主页，这样就不会透出个人主页的内容
         profile.style.display = 'none';
         panel.style.display = 'block';
         showTOC();
@@ -841,7 +842,9 @@ async function submitPost() {
   if (!isAdmin && (containsBadWord(title) || containsBadWord(msg))) return alert('文字包含违规词汇。');
   btn.disabled = true; const originalText = btn.innerText; btn.innerText = "> 正在上传...";
   try {
-    let image = null; if (isAdmin && fileInput.files.length) image = await compressImage(fileInput.files[0], 800, 0.6);
+    let image = null; 
+    // === 修复：将上传尺寸限制从 800 改为 600，减小图片体积 ===
+    if (isAdmin && fileInput.files.length) image = await compressImage(fileInput.files[0], 600, 0.6);
     await fetch(`${DB_URL}/posts.json`, { method: 'POST', body: JSON.stringify({ handle: currentUser.username, avatar: currentUser.avatar || "", title, content: msg, image, likes: [], replies: [], isPinned: false, isLocked: false, createdAt: Date.now() }) });
     document.getElementById('post-message').value = ''; document.getElementById('post-image').value = ''; currentPage = 1; manualRefresh(); 
   } catch (e) { alert('发送失败'); } finally { btn.disabled = false; btn.innerText = originalText; }
