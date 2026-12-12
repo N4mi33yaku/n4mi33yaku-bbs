@@ -2,7 +2,6 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<!-- 关键修复：添加 maximum-scale=1.0, user-scalable=no 禁止双指和点击放大 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>N4mi33yaku - Lily Holic BBS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,7 +9,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
-    /* 锁定整体页面高度，防止整体被撑开或滚动乱跑 */
     html, body { height: 100%; margin: 0; overflow: hidden; }
     body { background:#111; color:#d4d4d4; font-family:"Courier New",Courier,monospace,"MS Gothic","Microsoft JhengHei"; font-size:13px; }
     body::after { content: " "; display: block; position: fixed; top: 0; left: 0; bottom: 0; right: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.3) 3px); z-index: 9999; pointer-events: none; opacity: 0.4; }
@@ -18,18 +16,34 @@
     #bg-layer { position:fixed; inset:0; z-index:-2; background-size:cover; background-position:center; background-repeat:no-repeat; display:none; }
     #bg-mask { position:fixed; inset:0; z-index:-1; background:linear-gradient(180deg, rgba(0,0,0,.4) 0%, rgba(0,0,0,.7) 100%); display:none; }
     
-    /* 主容器锁定高度，内部滑动 */
-    .main-container { display: flex; justify-content: center; align-items: flex-start; max-width: 1200px; margin: 0 auto; padding: 20px; gap: 20px; height: 100%; box-sizing: border-box; position: relative; z-index: 10; }
+    .main-container { display: flex; justify-content: center; align-items: flex-start; max-width: 1100px; margin: 0 auto; padding: 20px; gap: 20px; height: 100%; box-sizing: border-box; position: relative; z-index: 10; }
     
-    /* 左右两列独立滚动 */
-    .left-column { flex: 1; max-width: 600px; height: 100%; overflow-y: auto; overflow-x: hidden; padding-right: 5px; padding-bottom: 50px; position: relative; }
-    .left-column::-webkit-scrollbar { width: 0px; } /* 隐藏左侧滚动条 */
+    .left-column { flex: 1; max-width: 550px; height: 100%; overflow-y: auto; overflow-x: hidden; padding-right: 5px; padding-bottom: 50px; position: relative; }
+    .left-column::-webkit-scrollbar { width: 0px; }
     
-    .right-column { display: none; flex: 1; max-width: 600px; position: relative; height: 100%; }
+    /* 稍微缩小右侧最大宽度，让排版更集中 */
+    .right-column { display: none; flex: 1; max-width: 500px; position: relative; height: 100%; }
     @media (orientation: landscape) and (min-width: 700px) { .right-column { display: block; } }
     
     #desktop-profile-panel { background: rgba(10,10,10,0.6); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 30px; height: 100%; overflow-y: auto; box-shadow: 0 0 30px rgba(0,0,0,0.8); box-sizing: border-box;}
-    #right-reader-panel { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10,10,10,0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 30px; overflow-y: auto; box-shadow: 0 0 30px rgba(0,0,0,0.8); box-sizing: border-box; z-index: 20; }
+    
+    /* === 修复：小说阅读面板的毛玻璃效果和边距 === */
+    #right-reader-panel { 
+        display: none; 
+        position: absolute; 
+        top: 0; left: 0; 
+        width: 100%; height: 100%; 
+        background: rgba(15, 15, 15, 0.45); /* 降低透明度，显示毛玻璃 */
+        backdrop-filter: blur(16px); 
+        -webkit-backdrop-filter: blur(16px); 
+        border: 1px solid rgba(255,255,255,0.15); 
+        border-radius: 16px; 
+        padding: 25px 30px; 
+        overflow-y: auto; 
+        box-shadow: 0 0 30px rgba(0,0,0,0.8); 
+        box-sizing: border-box; 
+        z-index: 20; 
+    }
 
     h1 { font-family:"Shippori Mincho B1","Noto Serif JP","Songti SC",serif; font-weight:800; font-size:20px; letter-spacing:2px; color:#fff; border-bottom:1px solid rgba(255,255,255,.35); padding-bottom:8px; margin:0 0 12px; text-shadow:0 2px 10px rgba(0,0,0,.9); cursor: pointer; }
     .admin-dot { display: inline-block; width: 6px; height: 6px; background: #fff; border-radius: 50%; margin-left: 6px; vertical-align: middle; box-shadow: 0 0 8px #fff, 0 0 12px #fff; animation: pulse 2s infinite; }
@@ -46,7 +60,6 @@
     #gear-menu div { padding:10px 15px; border-bottom:1px solid rgba(255,255,255,.1); cursor:pointer; transition:.2s; color:#ccc; font-size:13px; }
     #gear-menu div:hover { background:rgba(255,255,255,.15); color:#fff; }
     
-    /* 关键修复：将输入框字体设为16px，防止 iOS 自动放大 */
     select, input[type=text], input[type=password], textarea, input[type=file] { background:rgba(0,0,0,.7); color:#fff; border:1px solid rgba(255,255,255,.2); padding:10px 14px; font-family:inherit; font-size:16px; outline:none; box-sizing:border-box; width:100%; margin-bottom:12px; border-radius: 20px; caret-color: transparent; }
     
     textarea { border-radius: 16px; resize: vertical; }
@@ -112,7 +125,6 @@
 <div id="bg-mask"></div>
 
 <div class="main-container">
-    <!-- 左侧主区域 -->
     <div class="left-column">
         <h1 onclick="goHome()">N4mi33yaku - Lily Holic BBS<span id="admin-badge" class="admin-badge"></span></h1>
         <div class="nav">
@@ -222,7 +234,6 @@
         <input type="file" id="update-avatar-input" accept="image/*" style="display:none;" onchange="updateAvatar(this)">
     </div>
 
-    <!-- 右侧区域 -->
     <div class="right-column">
         <div id="desktop-profile-panel">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
@@ -332,10 +343,8 @@ function goHome() {
   if (hasAnnouncement) document.getElementById('announcement-board').style.display = 'block';
   else document.getElementById('announcement-board').style.display = 'none';
   renderList(); 
-  // 恢复右侧默认视图
   document.getElementById('right-reader-panel').style.display = 'none';
   document.getElementById('desktop-profile-panel').style.display = 'block';
-  // 滚动回顶部
   document.querySelector('.left-column').scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -357,12 +366,10 @@ function togglePanel(targetId) {
 
 function openProfilePanel() {
     if(window.innerWidth >= 700) {
-        // 横屏点击“我的主页”，直接让右侧显示个人主页即可，或者什么都不做
         document.getElementById('right-reader-panel').style.display = 'none';
         document.getElementById('desktop-profile-panel').style.display = 'block';
         document.querySelector('.right-column').scrollIntoView({behavior:'smooth'});
     } else {
-        // 竖屏走正常逻辑
         togglePanel('profile-panel');
     }
 }
@@ -463,7 +470,6 @@ function updateUserUI() {
     status.innerHTML = dict.nav_user + nameHtml; authBtn.style.display = 'none'; profileBtn.style.display = 'block';
   } else { status.innerText = dict.nav_guest; authBtn.style.display = 'block'; profileBtn.style.display = 'none'; }
   
-  // 初始化右侧面板
   renderDesktopProfile();
 }
 
@@ -473,7 +479,6 @@ async function renderMobileProfile() {
   avatarContainer.innerHTML = currentUser.avatar ? `<img src="${currentUser.avatar}" style="width:60px; height:60px; border-radius:50%; object-fit:cover;">` : `<div class="profile-avatar-text">${currentUser.username.charAt(0).toUpperCase()}</div>`;
   document.getElementById('profile-name').innerHTML = currentUser.username + (isSuperAdmin(currentUser.username) ? '<span class="admin-dot"></span>' : '');
   
-  // 获取用户信息里的 bio
   try {
       const res = await fetch(`${DB_URL}/users/${encodeURIComponent(currentUser.username)}.json`);
       const data = await res.json();
@@ -508,6 +513,9 @@ async function renderDesktopProfile() {
         if(data && data.bio) bioText = escapeHTML(data.bio);
     } catch(e){}
 
+    // === 修复：增加发帖数量统计 ===
+    let myPosts = Object.entries(postsData).map(([id, p]) => ({id, ...p})).filter(p => p.handle === currentUser.username);
+
     const avatarHTML = currentUser.avatar ? `<img src="${currentUser.avatar}" style="width:60px; height:60px; border-radius:50%; object-fit:cover;">` : `<div class="profile-avatar-text">${currentUser.username.charAt(0).toUpperCase()}</div>`;
     
     let html = `
@@ -515,11 +523,12 @@ async function renderDesktopProfile() {
             <div id="desktop-avatar-container" onclick="document.getElementById('update-avatar-input').click()">${avatarHTML}</div>
             <div>
                 <div style="font-size:18px; font-weight:bold; color:#fff;">${currentUser.username}${isSuperAdmin(currentUser.username) ? '<span class="admin-dot"></span>' : ''}</div>
+                <div style="font-size:12px; color:#888; margin-top:5px;">共发布 ${myPosts.length} 条信号</div>
             </div>
         </div>
         <div style="margin-bottom:20px;">
             <label style="font-size:12px; color:#aaa; display:block; margin-bottom:5px;">以太简介:</label>
-            <div style="background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.1); padding:15px; border-radius:8px; color:#ccc; line-height:1.6; white-space:pre-wrap;">${bioText}</div>
+            <div style="background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.1); padding:15px; border-radius:8px; color:#ccc; line-height:1.6; white-space:pre-wrap;">${bioText}</div>
         </div>
     `;
     container.innerHTML = html;
@@ -527,7 +536,6 @@ async function renderDesktopProfile() {
 
 function toggleBook() {
     const panel = document.getElementById('right-reader-panel');
-    const profile = document.getElementById('desktop-profile-panel');
     if (panel.style.display === 'block') {
         panel.style.display = 'none';
     } else {
@@ -629,7 +637,6 @@ function readChapter(index) {
     type();
 }
 
-// === 补全的管理功能 ===
 function adminLogin() {
   if (document.getElementById('admin-password').value === ADMIN_PWD) {
     isAdmin = true; document.getElementById('admin-badge').innerText = ' ● ADMIN';
@@ -659,7 +666,7 @@ async function changeBackground() {
     const fileInput = document.getElementById('admin-bg-input');
     if (!fileInput.files.length) return alert('请先选择一张图片');
     try {
-        const b64 = await compressImage(fileInput.files[0], 1920, 0.7); // 压缩大图
+        const b64 = await compressImage(fileInput.files[0], 1920, 0.7);
         await fetch(`${DB_URL}/config.json`, { method: 'PATCH', body: JSON.stringify({ bgImage: b64 }) });
         alert('背景已更新');
         loadConfig();
